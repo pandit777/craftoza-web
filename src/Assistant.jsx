@@ -143,7 +143,7 @@ function createAnswer(rawMessage, services) {
   return 'Main Craftoza services, starting prices, timelines, payment terms aur process ke quick answers de sakta hoon. Aap kya build karna chahte hain—website, software/app, online store ya video?'
 }
 
-export default function Assistant({ services = [] }) {
+export default function Assistant({ services = [], whatsappUrl }) {
   const [isOpen, setIsOpen] = useState(false)
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([welcomeMessage])
@@ -467,6 +467,9 @@ export default function Assistant({ services = [] }) {
             <button type="submit" aria-label="Send question" disabled={!question.trim() || isSubmitting || ['service', 'budget', 'selection', 'review'].includes(quoteFlow?.step)}><Send size={16} /></button>
           </form>
           <p className="assistant-disclaimer">Instant FAQ answers. Final quote and timeline are confirmed by our team.</p>
+          <a className="assistant-whatsapp-link" href={whatsappUrl} target="_blank" rel="noreferrer">
+            <MessageCircle size={14} /> Prefer to talk directly? Chat on WhatsApp
+          </a>
         </section>
       )}
       <button

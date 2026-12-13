@@ -349,7 +349,7 @@ function ServiceDetailPage({ service, selections, onSelectionChange, services })
       <footer className="service-page-footer">
         <div className="page-container"><a href="/">Craftoza</a><span>Have a different idea?</span><a href="/#services">Explore all services <ArrowRight size={14} /></a></div>
       </footer>
-      <Assistant services={services} />
+      <Assistant services={services} whatsappUrl={whatsappUrl} />
     </>
   )
 }
@@ -634,7 +634,6 @@ function App() {
               <p className="hero-description">From custom-coded React &amp; Android apps to sleek Shopify, WordPress, and Wix stores—Craftoza turns your business idea into a revenue-generating digital product.</p>
               <div className="hero-actions">
                 <a className="button button-primary button-large" href="#contact">Start Your Project <ArrowRight size={17} /></a>
-                <a className="button button-whatsapp button-large" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={17} /> Chat on WhatsApp</a>
               </div>
               <div className="hero-proof">
                 <div className="proof-avatars" aria-hidden="true"><span>C</span><span>W</span><span>A</span><span>+</span></div>
@@ -874,11 +873,7 @@ function App() {
         </div>
       </footer>
 
-      <a className="floating-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="Chat with Craftoza on WhatsApp">
-        <MessageCircle size={22} />
-        <span>Let’s chat</span>
-      </a>
-      <Assistant services={services} />
+      <Assistant services={services} whatsappUrl={whatsappUrl} />
     </>
   )
 }
