@@ -105,10 +105,38 @@ const serviceKeywords = [
   { terms: ['redesign', 'speed', 'optimization', 'optimisation', 'रीडिजाइन'], slugs: ['redesign-optimization'] },
 ]
 
-function matchingService(message, services) {
-  const match = serviceKeywords.find(({ terms }) => includesAny(message, terms))
+function isNegatedServiceMention(message, term) {
+  let position = message.indexOf(term)
+  while (position !== -1) {
+    const before = message.slice(Math.max(0, position - 80), position).trim()
+    const after = message.slice(position + term.length, position + term.length + 50).trim()
+    const negatedBefore = /\b(?:do not want|don t want|dont want|do not need|don t need|dont need|not interested in|not looking for|avoid|exclude|without|no|not)\s+(?:[\p{L}\p{N}]+\s+){0,2}[\p{L}\p{N}]*$/u.test(before)
+    const negatedAfter = /^(?:(?:bilkul|abhi|filhaal)\s+)?(?:(?:is|are)\s+not\s+(?:needed|required|wanted|for me)|not\s+(?:needed|required|wanted)|(?:don t|do not|dont)\s+(?:want|need)|(?:ki\s+)?zaroorat\s+nahi|nahi|nahin|nhi|mat|नहीं|मत|न चाहिए)/u.test(after)
+    if (negatedBefore || negatedAfter) return true
+    position = message.indexOf(term, position + term.length)
+  }
+  return false
+}
+
+function excludedServiceSlugs(message) {
+  const excluded = new Set()
+  for (const { terms, slugs } of serviceKeywords) {
+    if (terms.some((term) => isNegatedServiceMention(message, term))) {
+      slugs.forEach((slug) => excluded.add(slug))
+    }
+  }
+  return excluded
+}
+
+function matchingServiceOutsideExclusions(message, services, excluded) {
+  const match = serviceKeywords.find(({ terms, slugs }) => (
+    includesAny(message, terms) && slugs.some((slug) => !excluded.has(slug))
+  ))
   return match
-    ? match.slugs.map((slug) => services.find((service) => service.slug === slug)).filter(Boolean)
+    ? match.slugs
+      .filter((slug) => !excluded.has(slug))
+      .map((slug) => services.find((service) => service.slug === slug))
+      .filter(Boolean)
     : []
 }
 
@@ -175,7 +203,9 @@ const copy = {
     capabilities: 'I can explain Craftoza’s services, listed starting prices, scope, process, payment terms, and indicative timelines; help compare services; and collect the details needed for a quote. A team member confirms custom pricing and schedule after reviewing your requirements.',
     recommendIntro: 'Based on what you have shared, this is the closest fit:',
     recommendAsk: 'To recommend accurately, tell me what your business sells or does, who your customers are, whether you need online payments, bookings, accounts, or other custom features, and your approximate budget. For example: selling products online points to an e-commerce store; presenting services and collecting enquiries usually fits a business website; complex user workflows may need a web app or SaaS product.',
+    preferenceNoted: 'Understood—I’ll leave that option out and won’t recommend it. Tell me what you are trying to build or which kind of help you need, and I’ll focus on other relevant options.',
     ecommerceRecommendation: 'If you plan to sell products online, an e-commerce store is a closer fit than a regular business website. The listed starting scope is ₹14,999 for a Shopify store with up to 25 products, a mobile-first storefront, and payment/shipping setup. A larger catalog or custom checkout/inventory integrations can change the scope and quote. Shopify vs WooCommerce/custom should depend on your catalog, integrations, ongoing platform costs, and how you want to manage the store. If you only need to present your services and collect enquiries, a business website may be the better fit (starter: ₹7,999 for up to 5 pages). How many products do you plan to sell?',
+    newBusinessPlan: 'If you are starting a business, my recommendation is to begin with Web Development: first launch a responsive business website or a focused web app to explain your offer and let customers enquire, book, or order. A starter business website is listed from ₹7,999 for up to 5 pages. If you will sell products online, choose the E-Commerce Store path instead (listed from ₹14,999 for a Shopify store with up to 25 products). Once you have regular customers and a clear need for mobile-specific features, you can expand to a mobile app. Share what your business will offer and whether you need enquiries, bookings, or online orders, and I can help scope the right first build.',
     languageChanged: 'Sure — I will continue in English for this conversation. What would you like help with?',
     openers: ['Here is a useful overview:', 'Here is how this service works:'],
     starting: 'Starting price',
@@ -203,7 +233,9 @@ const copy = {
     capabilities: 'मैं Craftoza की सेवाएँ, सूची में दी शुरुआती कीमतें, scope, काम करने का तरीका, भुगतान की शर्तें और अनुमानित समय बता सकता हूँ; सेवाओं की तुलना और quote के लिए ज़रूरी जानकारी जुटाने में मदद कर सकता हूँ। आपकी requirements देखने के बाद team custom कीमत और schedule की पुष्टि करेगी।',
     recommendIntro: 'आपकी बताई जानकारी के आधार पर यह सेवा सबसे उपयुक्त लगती है:',
     recommendAsk: 'सही सुझाव देने के लिए बताइए कि आपका business क्या बेचता या करता है, आपके ग्राहक कौन हैं, और क्या online payment, booking, user accounts या custom features चाहिए। अनुमानित budget भी बताएँ। उदाहरण: online products बेचने के लिए e-commerce store, services दिखाकर enquiries लेने के लिए business website, और complex user workflows के लिए web app या SaaS product सही हो सकता है।',
+    preferenceNoted: 'समझ गया—मैं उस विकल्प को छोड़ दूँगा और आगे उसका सुझाव नहीं दूँगा। बताइए आप किस तरह का काम करना चाहते हैं; मैं बाकी उपयुक्त विकल्पों पर ध्यान दूँगा।',
     ecommerceRecommendation: 'अगर आप products online बेचना चाहते हैं, तो सामान्य business website की जगह e-commerce store ज़्यादा उपयुक्त है। सूची में शुरुआती scope ₹14,999 है: Shopify store में 25 तक products, mobile-first storefront और payment/shipping setup। बड़ा catalog या custom checkout/inventory integration होने पर scope और quote बदल सकता है। Shopify, WooCommerce या custom store का चुनाव catalog, integrations, आगे के platform खर्च और आप store कैसे manage करना चाहते हैं—इन बातों पर निर्भर करेगा। अगर सिर्फ services दिखानी और enquiries लेनी हैं, तो business website बेहतर हो सकती है (शुरुआती package: ₹7,999 में 5 तक pages)। आप लगभग कितने products बेचेंगे?',
+    newBusinessPlan: 'अगर आप नया business शुरू कर रहे हैं, तो मेरी पहली सलाह Web Development से शुरुआत करने की है। पहले एक responsive business website या ज़रूरत के अनुसार छोटा web app बनवाएँ, जहाँ ग्राहक आपकी सेवा समझ सकें और enquiry, booking या order कर सकें। शुरुआती business website की सूचीबद्ध कीमत ₹7,999 से है और इसमें 5 तक pages हैं। अगर आप products online बेचेंगे, तो E-Commerce Store विकल्प बेहतर रहेगा (₹14,999 से; Shopify पर 25 तक products)। जब नियमित ग्राहक हों और mobile-specific features की स्पष्ट ज़रूरत हो, तब mobile app की ओर बढ़ सकते हैं। बताइए आपका business क्या offer करेगा और आपको enquiries, bookings या online orders में से क्या चाहिए—मैं उसी अनुसार शुरुआती scope सुझाऊँगा।',
     languageChanged: 'बिल्कुल — इस बातचीत में मैं हिंदी में ही जवाब दूँगा। बताइए, आपको किस चीज़ में मदद चाहिए?',
     openers: ['इस सेवा की जानकारी:', 'यह सेवा इस तरह काम करती है:'],
     starting: 'शुरुआती कीमत',
@@ -231,7 +263,9 @@ const copy = {
     capabilities: 'Main services, listed starting prices, scope, process, payment terms aur indicative timelines explain kar sakta hoon; services compare karne aur quote ke liye details collect karne mein help karunga. Custom price aur schedule requirements review ke baad team confirm karegi.',
     recommendIntro: 'Aapki details ke hisaab se yeh service sabse suitable lagti hai:',
     recommendAsk: 'Accurate suggestion ke liye batayein business kya sell ya offer karta hai, customers kaun hain, aur online payment, booking, user accounts ya custom features chahiye ya nahi. Approx budget bhi share karein. Example: products online sell karne ke liye e-commerce store, services dikhakar enquiries lene ke liye business website, aur complex user workflows ke liye web app ya SaaS product fit hota hai.',
+    preferenceNoted: 'Samajh gaya—main us option ko hata dunga aur aage uski recommendation nahi dunga. Batayein aapko kis tarah ka kaam karwana hai; main baaki relevant options par focus karunga.',
     ecommerceRecommendation: 'Agar aap products online sell karna chahte hain, toh normal business website se e-commerce store better fit hai. Listed starting scope ₹14,999 hai: Shopify store mein up to 25 products, mobile-first storefront aur payment/shipping setup. Larger catalog ya custom checkout/inventory integrations se scope aur quote change ho sakta hai. Shopify, WooCommerce ya custom store ka choice catalog, integrations, ongoing platform costs aur aap store kaise manage karenge us par depend karega. Sirf services dikhani aur enquiries leni hain toh business website better ho sakti hai (starter: ₹7,999, up to 5 pages). Aap kitne products sell karne ka plan kar rahe hain?',
+    newBusinessPlan: 'Agar aap naya business start kar rahe hain, meri pehli recommendation Web Development se shuruaat karna hai. Pehle ek responsive business website ya focused web app banayein, jahan customers aapki offering samajh saken aur enquiry, booking ya order kar saken. Starter business website listed ₹7,999 se hai, up to 5 pages. Products online sell karne hain toh E-Commerce Store path choose karein (₹14,999 se; Shopify par up to 25 products). Jab regular customers aa jayein aur mobile-specific features ki clear need ho, tab mobile app ki taraf expand karein. Aapka business kya offer karega—enquiries, bookings ya online orders?',
     languageChanged: 'Bilkul — is conversation mein main Hinglish mein hi reply karunga. Bataiye, aapko kis cheez mein help chahiye?',
     openers: ['Is service ka useful overview:', 'Yeh service is tarah kaam karti hai:'],
     starting: 'Starting price',
@@ -267,8 +301,9 @@ function isTimeQuestion(message) {
 
 export function isQuoteRelevant(message, services) {
   const normalized = normalizeMessage(message)
+  const excluded = excludedServiceSlugs(normalized)
   return includesAny(normalized, ['shopify', 'wix', 'wordpress', 'woocommerce', 'platform', 'प्लेटफॉर्म', 'प्लेटफार्म'])
-    || matchingService(normalized, services).length > 0
+    || matchingServiceOutsideExclusions(normalized, services, excluded).length > 0
     || isPriceQuestion(normalized)
     || isTimeQuestion(normalized)
 }
@@ -315,6 +350,17 @@ function isEcommerceUseCase(message) {
   ])
 }
 
+function isStartingBusinessQuestion(message) {
+  return includesAny(message, [
+    'start a business', 'starting a business', 'start my business',
+    'starting my business', 'new business', 'business start', 'start business',
+    'business shuru', 'business suru', 'naya business', 'naya vyapar',
+    'vyapar shuru', 'business shuru kar', 'business start kar',
+    'व्यवसाय शुरू', 'व्यापार शुरू', 'बिजनेस शुरू', 'बिज़नेस शुरू',
+    'नया बिजनेस', 'नया व्यवसाय', 'नया व्यापार',
+  ])
+}
+
 function isGreetingOnly(message) {
   return /^(?:(?:hi+|hello+|hey+)(?:\s+(?:hi+|hello+|hey+))*|namaste|namaskar|good morning|good evening|नमस्ते|नमस्कार|हेलो|हाय)$/u.test(message)
 }
@@ -327,7 +373,8 @@ function addAnswerOpener(answer, words, variant) {
 export function createAnswer(rawMessage, services, language, variant = 0, languageChanged = false) {
   const message = normalizeMessage(rawMessage)
   const words = copy[language] || copy.en
-  const matchedServices = matchingService(message, services)
+  const excludedServices = excludedServiceSlugs(message)
+  const matchedServices = matchingServiceOutsideExclusions(message, services, excludedServices)
   const asksForPrice = isPriceQuestion(message)
   const asksForTime = isTimeQuestion(message)
   const asksAboutResults = includesAny(message, ['guarantee', 'guaranteed', 'ranking', 'rank on google', 'roi', 'गारंटी', 'रैंकिंग'])
@@ -383,10 +430,18 @@ export function createAnswer(rawMessage, services, language, variant = 0, langua
     return words.capabilities
   }
 
+  if (excludedServices.size > 0 && matchedServices.length === 0) {
+    return addAnswerOpener(words.preferenceNoted, words, variant)
+  }
+
+  if (isStartingBusinessQuestion(message)) {
+    return words.newBusinessPlan
+  }
+
   if (isRecommendationQuestion(message)) {
     if (isEcommerceUseCase(message)) return words.ecommerceRecommendation
 
-    const recommendedService = matchingService(message, services)[0]
+    const recommendedService = matchingServiceOutsideExclusions(message, services, excludedServices)[0]
     if (recommendedService) {
       return `${words.recommendIntro}\n${getServiceDetails(recommendedService, language, words)}\n\n${words.scope}\n${words.contact}`
     }

@@ -64,3 +64,36 @@ test('recommends e-commerce for online product sales and asks before guessing ot
   const unclear = createAnswer('Which service is best for me?', services, 'en')
   assert.match(unclear, /tell me what your business sells or does/)
 })
+
+test('recommends web development first for a new business and an app as a later step', () => {
+  const hinglish = createAnswer(
+    'M ek business start karna chahta hu, sabse pehle kis par kaam karu?',
+    services,
+    'hinglish',
+  )
+  assert.match(hinglish, /Web Development se shuruaat/)
+  assert.match(hinglish, /mobile app ki taraf expand/)
+  assert.match(hinglish, /₹7,999/)
+  assert.match(hinglish, /₹14,999/)
+
+  const hindi = createAnswer('मैं नया बिजनेस शुरू करना चाहता हूँ, सबसे पहले क्या करूँ?', services, 'hi')
+  assert.match(hindi, /मेरी पहली सलाह Web Development/)
+  assert.match(hindi, /mobile app की ओर बढ़ सकते हैं/)
+})
+
+test('respects explicitly rejected services without repeating or recommending them', () => {
+  const hinglish = createAnswer('Mujhe SaaS software nahi chahiye', services, 'hinglish')
+  assert.doesNotMatch(hinglish, /SaaS|software/i)
+  assert.match(hinglish, /us option ko hata dunga/)
+
+  const hindi = createAnswer('मुझे वेबसाइट नहीं चाहिए', services, 'hi')
+  assert.doesNotMatch(hindi, /वेबसाइट/)
+
+  const alternative = createAnswer(
+    'I do not want a website; I need video editing.',
+    services,
+    'en',
+  )
+  assert.match(alternative, /Video Editing/)
+  assert.doesNotMatch(alternative, /website/i)
+})

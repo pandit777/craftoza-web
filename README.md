@@ -31,7 +31,7 @@ Lead requests use JSON fields `name`, `whatsapp`, `service` (service slug), `bud
 
 ## Craftoza assistant
 
-The website assistant answers from the local service catalog and FAQ rules; it does not call an external AI service. It detects English, Hindi, and Hinglish, and an explicit language request stays in effect until the chat is closed or the user requests another language. It can explain services, listed starting prices, scope, payment terms, and indicative timelines; answer Craftoza/assistant questions; and suggest a service when the visitor shares their use case. When there is not enough context to recommend responsibly, it asks for the business type, needs, and budget. Final custom pricing and schedules are confirmed by the Craftoza team.
+The website assistant answers from the local service catalog and FAQ rules; it does not call an external AI service. It detects English, Hindi, and Hinglish, and an explicit language request stays in effect until the chat is closed or the user requests another language. It can explain services, listed starting prices, scope, payment terms, and indicative timelines; answer Craftoza/assistant questions; and suggest a service when the visitor shares their use case. It respects an explicitly rejected service rather than recommending it. When there is not enough context to recommend responsibly, it asks for the business type, needs, and budget. Final custom pricing and schedules are confirmed by the Craftoza team.
 
 ## Send leads to Google Sheets
 
