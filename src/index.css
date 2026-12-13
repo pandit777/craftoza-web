@@ -2583,28 +2583,6 @@ button {
   border-radius: 7px;
 }
 
-.assistant-prompts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 13px 10px 43px;
-}
-
-.assistant-prompts button {
-  border: 1px solid #2a405d;
-  border-radius: 99px;
-  padding: 7px 9px;
-  color: #b7dafa;
-  background: #121e2f;
-  font-size: 9px;
-  cursor: pointer;
-}
-
-.assistant-prompts button:hover {
-  border-color: #3b82f6;
-  background: #172b45;
-}
-
 .assistant-form {
   display: flex;
   gap: 8px;

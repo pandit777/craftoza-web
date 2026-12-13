@@ -29,6 +29,10 @@ The Node server serves the built frontend and API on port `3001` by default. Set
 
 Lead requests use JSON fields `name`, `whatsapp`, `service` (service slug), `budget`, `message`, and `selections`. The API validates selections against the chosen service. SQLite stores inquiries and their selections in `server/data/craftoza.sqlite`, which is ignored by Git. Service descriptions, selection options, and starting rates are seeded from `server/services.js` at startup.
 
+## Craftoza assistant
+
+The website assistant answers from the local service catalog and FAQ rules; it does not call an external AI service. It detects English, Hindi, and Hinglish, and an explicit language request stays in effect until the chat is closed or the user requests another language. It can explain services, listed starting prices, scope, payment terms, and indicative timelines; answer Craftoza/assistant questions; and suggest a service when the visitor shares their use case. When there is not enough context to recommend responsibly, it asks for the business type, needs, and budget. Final custom pricing and schedules are confirmed by the Craftoza team.
+
 ## Send leads to Google Sheets
 
 1. Open the **Croftoza Leads** spreadsheet, choose **Extensions → Apps Script**, and paste the complete code from [`server/google-sheets-webhook.gs`](./server/google-sheets-webhook.gs) into `Code.gs`.

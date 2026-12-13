@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { services } from '../server/services.js'
+import { createAnswer, detectConversationLanguage } from './assistant-responses.js'
+
+test('detects English, Hindi, and Hinglish from the current message', () => {
+  assert.equal(detectConversationLanguage('How much does a website cost?').language, 'en')
+  assert.equal(detectConversationLanguage('मुझे वेबसाइट बनानी है').language, 'hi')
+  assert.equal(detectConversationLanguage('Mujhe website banwani hai').language, 'hinglish')
+})
+
+test('keeps an explicit language preference until the user changes it', () => {
+  const hindiRequest = detectConversationLanguage('Hindi me baat kijiye')
+  assert.equal(hindiRequest.language, 'hi')
+  assert.equal(hindiRequest.languageChanged, true)
+  assert.equal(detectConversationLanguage('What is the price?', hindiRequest.preference).language, 'hi')
+
+  const englishRequest = detectConversationLanguage('Please speak English', hindiRequest.preference)
+  assert.equal(englishRequest.language, 'en')
+  assert.equal(englishRequest.preference, 'en')
+})
+
+test('keeps greeting replies short and matches the greeting language', () => {
+  assert.equal(createAnswer('Hello!', services, 'en'), 'Hello! I am Craftoza AI. What can I help you with?')
+  assert.match(createAnswer('Hii', services, 'hinglish'), /^Hi! Main Craftoza AI hoon\./)
+  assert.match(createAnswer('नमस्ते', services, 'hi'), /^नमस्ते! मैं Craftoza AI हूँ/)
+})
+
+test('gives detailed service guidance, current starting prices, and scope terms', () => {
+  const answer = createAnswer('website cost', services, 'en')
+  assert.match(answer, /₹7,999/)
+  assert.match(answer, /contact form/)
+  assert.match(answer, /final quote depends/)
+  assert.match(answer, /Get a Free Quote/)
+})
+
+test('uses Hindi for detailed answers and states the cybersecurity authorization boundary', () => {
+  const answer = createAnswer('cybersecurity service', services, 'hi')
+  assert.match(answer, /अधिकृत systems/)
+  assert.match(answer, /अनुमति/)
+  assert.doesNotMatch(answer, /Defensive work is/)
+  assert.doesNotMatch(createAnswer('वीडियो एडिटिंग सेवा', services, 'hi'), /Hum Reels/)
+})
+
+test('varies service answer phrasing instead of repeating an identical script', () => {
+  const first = createAnswer('video editing service', services, 'hinglish', 0)
+  const second = createAnswer('video editing service', services, 'hinglish', 1)
+  assert.notEqual(first, second)
+})
+
+test('answers identity, developer, company, and capability questions', () => {
+  assert.match(createAnswer('What is your name?', services, 'en'), /I am Craftoza AI/)
+  assert.match(createAnswer('Aapko develop kisne kiya?', services, 'hinglish'), /individual developer/)
+  assert.match(createAnswer('Craftoza kya hai?', services, 'hinglish'), /digital services studio/)
+  assert.match(createAnswer('आप क्या क्या कर सकते हैं?', services, 'hi'), /मैं Craftoza की सेवाएँ, सूची में दी शुरुआती कीमतें/)
+})
+
+test('recommends e-commerce for online product sales and asks before guessing otherwise', () => {
+  const ecommerce = createAnswer('Mere liye best kya hai? I want to sell products online.', services, 'hinglish')
+  assert.match(ecommerce, /e-commerce store/)
+  assert.match(ecommerce, /₹14,999/)
+  assert.match(ecommerce, /business website/)
+
+  const unclear = createAnswer('Which service is best for me?', services, 'en')
+  assert.match(unclear, /tell me what your business sells or does/)
+})
