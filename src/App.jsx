@@ -28,6 +28,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { apiRequest } from './api.js'
+import Assistant from './Assistant.jsx'
 
 const whatsappNumber = '918901346287'
 const whatsappUrl = `https://wa.me/${whatsappNumber}`
@@ -268,7 +269,7 @@ function SelectionFields({ groups, value, onChange }) {
   )
 }
 
-function ServiceDetailPage({ service, selections, onSelectionChange }) {
+function ServiceDetailPage({ service, selections, onSelectionChange, services }) {
   const Icon = serviceIcons[service.icon] || Sparkles
   const resolvedSelections = resolveSelections(service.selectionGroups, selections)
   const selectionQuery = encodeURIComponent(JSON.stringify(resolvedSelections))
@@ -348,6 +349,7 @@ function ServiceDetailPage({ service, selections, onSelectionChange }) {
       <footer className="service-page-footer">
         <div className="page-container"><a href="/">Craftoza</a><span>Have a different idea?</span><a href="/#services">Explore all services <ArrowRight size={14} /></a></div>
       </footer>
+      <Assistant services={services} />
     </>
   )
 }
@@ -592,7 +594,7 @@ function App() {
         </main>
       )
     }
-    return <ServiceDetailPage service={serviceDetails} selections={selections} onSelectionChange={updateSelection} />
+    return <ServiceDetailPage service={serviceDetails} selections={selections} onSelectionChange={updateSelection} services={services} />
   }
 
   const activeService = services.find((service) => service.slug === formValues.service)
@@ -876,6 +878,7 @@ function App() {
         <MessageCircle size={22} />
         <span>Let’s chat</span>
       </a>
+      <Assistant services={services} />
     </>
   )
 }
