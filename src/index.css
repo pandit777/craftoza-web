@@ -2503,6 +2503,7 @@ button {
 .assistant-messages {
   display: flex;
   flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: 13px;
   overflow-y: auto;
@@ -2515,8 +2516,16 @@ button {
   gap: 7px;
 }
 
+.assistant-message-content {
+  display: flex;
+  max-width: calc(100% - 30px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .assistant-message p {
-  max-width: 88%;
+  max-width: 100%;
   margin: 0;
   border: 1px solid rgba(148, 163, 184, 0.12);
   border-radius: 4px 12px 12px;
@@ -2528,8 +2537,59 @@ button {
   white-space: pre-line;
 }
 
+.assistant-quote-button {
+  min-height: 40px;
+  padding-inline: 12px;
+  font-size: 10px;
+}
+
+.assistant-choices {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.assistant-choice {
+  max-width: 100%;
+  min-height: 36px;
+  border: 1px solid #2a405d;
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: #c5d8eb;
+  background: #121e2f;
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.assistant-choice:hover,
+.assistant-choice-selected {
+  border-color: #3b82f6;
+  color: #eff8ff;
+  background: #172b45;
+}
+
+.assistant-choice:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.assistant-choice-error {
+  width: 100%;
+  color: #fca5a5;
+  font-size: 10px;
+}
+
 .assistant-message-user {
   justify-content: flex-end;
+}
+
+.assistant-message-user .assistant-message-content {
+  align-items: flex-end;
 }
 
 .assistant-message-user p {
@@ -2589,6 +2649,12 @@ button {
 
 .assistant-form input:focus {
   border-color: #3b82f6;
+}
+
+@media (max-width: 800px) {
+  .assistant-form input {
+    font-size: 16px;
+  }
 }
 
 .assistant-form input::placeholder {
@@ -2657,9 +2723,10 @@ button {
   .assistant-widget-open {
     position: fixed;
     inset: 0;
+    top: var(--assistant-viewport-top, 0px);
+    bottom: auto;
     width: 100vw;
-    height: 100vh;
-    height: 100dvh;
+    height: var(--assistant-viewport-height, 100dvh);
     background: #0e1624;
   }
 
@@ -2876,7 +2943,7 @@ button {
 
   .assistant-widget-open {
     right: 0;
-    bottom: 0;
+    bottom: auto;
   }
 
   .assistant-panel {

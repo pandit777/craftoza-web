@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { apiRequest } from './api.js'
 
 const quickQuestions = ['Website ka cost?', 'Software banne mein kitna time?', 'Video editing rates?']
 const welcomeMessage = { role: 'assistant', text: 'Hi! Website, software ya video editing ki pricing aur timelines poochhiye.' }
+const budgetOptions = ['₹8,000 – ₹15,000', '₹15,000 – ₹30,000', '₹30,000 – ₹75,000', '₹75,000+', 'Need a recommendation']
 
 function formatPrice(price) {
   return `₹${price.toLocaleString('en-IN')}`
@@ -20,6 +22,29 @@ function normalizeMessage(message) {
 
 function includesAny(message, terms) {
   return terms.some((term) => message.includes(term))
+}
+
+function isPlatformQuestion(message) {
+  const normalized = normalizeMessage(message)
+  return includesAny(normalized, [
+    'shopify',
+    'wix',
+    'wixsite',
+    'wix site',
+    'wordpress',
+    'woocommerce',
+    'platform',
+    'प्लेटफॉर्म',
+    'प्लेटफार्म',
+  ])
+}
+
+function isQuoteRelevant(message, services) {
+  const normalized = normalizeMessage(message)
+  return isPlatformQuestion(message)
+    || matchingService(normalized, services).length > 0
+    || /\b(cost|price|pricing|kitna|kitne|kharcha|kharche|rate|budget|estimate|time|timeline|delivery|launch)\b/.test(normalized)
+    || includesAny(normalized, ['कितना', 'कितने', 'खर्च', 'कीमत', 'लागत', 'समय', 'कब तक'])
 }
 
 function matchingService(message, services) {
@@ -59,6 +84,10 @@ function createAnswer(rawMessage, services) {
 
   if (isGreeting) {
     return 'Hi! Main Craftoza ka quick assistant hoon. Website, software, video editing, pricing, timelines ya hamare process ke baare mein poochhiye.'
+  }
+
+  if (isPlatformQuestion(rawMessage) && !isPriceQuestion && !isTimeQuestion) {
+    return 'Haan! Craftoza aapki website Shopify, Wix, WordPress/WooCommerce ya custom-coded platform par bana sakta hai. Aapke business, features aur budget ke hisaab se hum sahi platform recommend karenge. Neeche button se free quote ke liye apni requirements bhejiye.'
   }
 
   if (/\b(payment|advance|pay|payment terms|installment)\b/.test(message) || includesAny(message, ['भुगतान', 'अग्रिम'])) {
@@ -118,31 +147,252 @@ export default function Assistant({ services = [] }) {
   const [isOpen, setIsOpen] = useState(false)
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([welcomeMessage])
+  const [quoteFlow, setQuoteFlow] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const widgetRef = useRef(null)
   const messagesEndRef = useRef(null)
+  const questionInputRef = useRef(null)
 
   useEffect(() => {
     if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [isOpen, messages])
 
+  useEffect(() => {
+    const viewport = window.visualViewport
+    const updateViewport = () => {
+      const height = viewport?.height || window.innerHeight
+      const offsetTop = viewport?.offsetTop || 0
+      widgetRef.current?.style.setProperty('--assistant-viewport-height', `${height}px`)
+      widgetRef.current?.style.setProperty('--assistant-viewport-top', `${offsetTop}px`)
+      if (isOpen && document.activeElement === questionInputRef.current) {
+        messagesEndRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
+      }
+    }
+
+    updateViewport()
+    window.addEventListener('resize', updateViewport)
+    viewport?.addEventListener('resize', updateViewport)
+    viewport?.addEventListener('scroll', updateViewport)
+    return () => {
+      window.removeEventListener('resize', updateViewport)
+      viewport?.removeEventListener('resize', updateViewport)
+      viewport?.removeEventListener('scroll', updateViewport)
+    }
+  }, [isOpen])
+
   const sendMessage = (text = question) => {
     const trimmed = text.trim()
     if (!trimmed) return
+
+    if (quoteFlow) {
+      handleQuoteText(trimmed)
+      setQuestion('')
+      return
+    }
+
     setMessages((current) => [
       ...current,
       { role: 'user', text: trimmed },
-      { role: 'assistant', text: createAnswer(trimmed, services) },
+      { role: 'assistant', text: createAnswer(trimmed, services), showQuote: isQuoteRelevant(trimmed, services) },
     ])
     setQuestion('')
+  }
+
+  const appendAssistantMessage = (text, extra = {}) => {
+    setMessages((current) => [...current, { role: 'assistant', text, ...extra }])
+  }
+
+  const beginQuoteFlow = () => {
+    if (quoteFlow || isSubmitting) return
+    setQuoteFlow({ step: 'name', data: { selections: {} } })
+    appendAssistantMessage('Zaroor! Free quote ke liye sabse pehle aapka poora naam kya hai?')
+  }
+
+  const askNextSelection = (flow) => {
+    const groups = flow.data.service.selectionGroups.filter((group) => group.required)
+    if (flow.groupIndex >= groups.length) {
+      const { name, whatsapp, service, budget, message, selections } = flow.data
+      const selectionSummary = groups.flatMap((group) => {
+        const values = selections[group.id]
+        if (!values) return []
+        const labels = (Array.isArray(values) ? values : [values])
+          .map((value) => group.options.find((option) => option.value === value)?.label)
+          .filter(Boolean)
+        return labels.length ? [`${group.label}: ${labels.join(', ')}`] : []
+      })
+      setQuoteFlow({ ...flow, step: 'review' })
+      appendAssistantMessage(
+        `Please review your inquiry:\nName: ${name}\nWhatsApp: ${whatsapp}\nService: ${service.title}\nBudget: ${budget}\nProject: ${message}${selectionSummary.length ? `\n${selectionSummary.join('\n')}` : ''}\n\nPress “Confirm & Send Inquiry” to share these details with Craftoza so our team can contact you on WhatsApp.`,
+        { confirmQuote: true },
+      )
+      return
+    }
+
+    const group = groups[flow.groupIndex]
+    setQuoteFlow({ ...flow, step: 'selection', selectedValues: [] })
+    appendAssistantMessage(
+      `${group.label}${group.description ? `\n${group.description}` : ''}`,
+      {
+        choices: group.options.map(({ label, value }) => ({ label, value })),
+        multiChoice: group.type === 'multi',
+        continueSelection: group.type === 'multi',
+      },
+    )
+  }
+
+  const handleQuoteText = (text) => {
+    if (!quoteFlow) return
+    const value = text.trim()
+
+    if (quoteFlow.step === 'name') {
+      if (value.length < 2 || value.length > 100) {
+        appendAssistantMessage('Naam 2 se 100 characters ke beech likhein, phir dobara bhejein.')
+        return
+      }
+      const data = { ...quoteFlow.data, name: value }
+      setQuoteFlow({ ...quoteFlow, step: 'service', data })
+      setMessages((current) => [
+        ...current,
+        { role: 'user', text: value },
+        {
+          role: 'assistant',
+          text: `Thank you, ${value}! Aapko kis service ki zaroorat hai?`,
+          choices: services.map((service) => ({ label: service.title, value: service.slug })),
+        },
+      ])
+      return
+    }
+
+    if (quoteFlow.step === 'whatsapp') {
+      const digits = value.replace(/\D/g, '')
+      if (value.length > 40 || digits.length < 8 || digits.length > 15) {
+        appendAssistantMessage('Please ek valid WhatsApp number country code ke saath bhejein, jaise +91 98765 43210.')
+        return
+      }
+      setQuoteFlow({ ...quoteFlow, step: 'budget', data: { ...quoteFlow.data, whatsapp: value } })
+      setMessages((current) => [
+        ...current,
+        { role: 'user', text: value },
+        {
+          role: 'assistant',
+          text: 'Aapka approximate budget kya hai? Agar abhi sure nahi hain, recommendation choose kar sakte hain.',
+          choices: budgetOptions.map((option) => ({ label: option, value: option })),
+        },
+      ])
+      return
+    }
+
+    if (quoteFlow.step === 'details') {
+      if (value.length > 1200) {
+        appendAssistantMessage('Project details 1200 characters se chhote rakhein, phir dobara bhejein.')
+        return
+      }
+      const data = { ...quoteFlow.data, message: value }
+      setMessages((current) => [...current, { role: 'user', text: value }])
+      askNextSelection({ ...quoteFlow, data, groupIndex: 0 })
+      return
+    }
+
+    appendAssistantMessage('Aage badhne ke liye upar diye gaye options mein se select karein.')
+  }
+
+  const chooseQuoteOption = (value) => {
+    if (!quoteFlow || isSubmitting) return
+
+    if (quoteFlow.step === 'service') {
+      const service = services.find((item) => item.slug === value)
+      if (!service) return
+      setQuoteFlow({ ...quoteFlow, step: 'whatsapp', data: { ...quoteFlow.data, service } })
+      setMessages((current) => [
+        ...current,
+        { role: 'user', text: service.title },
+        { role: 'assistant', text: 'Aapka WhatsApp number kya hai? Country code ke saath bhejein, jaise +91 98765 43210.' },
+      ])
+      return
+    }
+
+    if (quoteFlow.step === 'budget') {
+      setQuoteFlow({ ...quoteFlow, step: 'details', data: { ...quoteFlow.data, budget: value } })
+      setMessages((current) => [
+        ...current,
+        { role: 'user', text: value },
+        { role: 'assistant', text: 'Aapko kya banwana hai? Features ya project ka short description likhein.' },
+      ])
+      return
+    }
+
+    if (quoteFlow.step === 'selection') {
+      const group = quoteFlow.data.service.selectionGroups.filter((item) => item.required)[quoteFlow.groupIndex]
+      if (!group || !group.options.some((option) => option.value === value)) return
+
+      if (group.type === 'multi') {
+        const selectedValues = quoteFlow.selectedValues.includes(value)
+          ? quoteFlow.selectedValues.filter((item) => item !== value)
+          : [...quoteFlow.selectedValues, value]
+        setQuoteFlow({ ...quoteFlow, selectedValues })
+        setMessages((current) => current.map((message, index) => (
+          index === current.length - 1 ? { ...message, selectedValues } : message
+        )))
+        return
+      }
+
+      const label = group.options.find((option) => option.value === value)?.label || value
+      const data = { ...quoteFlow.data, selections: { ...quoteFlow.data.selections, [group.id]: value } }
+      setMessages((current) => [...current, { role: 'user', text: label }])
+      askNextSelection({ ...quoteFlow, data, groupIndex: quoteFlow.groupIndex + 1 })
+    }
+  }
+
+  const continueMultiSelection = () => {
+    if (quoteFlow?.step !== 'selection' || !quoteFlow.selectedValues?.length || isSubmitting) {
+      setMessages((current) => current.map((message, index) => (
+        index === current.length - 1 ? { ...message, selectionError: 'Please select at least one option.' } : message
+      )))
+      return
+    }
+
+    const group = quoteFlow.data.service.selectionGroups.filter((item) => item.required)[quoteFlow.groupIndex]
+    const labels = quoteFlow.selectedValues
+      .map((value) => group.options.find((option) => option.value === value)?.label)
+      .filter(Boolean)
+    const data = {
+      ...quoteFlow.data,
+      selections: { ...quoteFlow.data.selections, [group.id]: quoteFlow.selectedValues },
+    }
+    setMessages((current) => [...current, { role: 'user', text: labels.join(', ') }])
+    askNextSelection({ ...quoteFlow, data, groupIndex: quoteFlow.groupIndex + 1, selectedValues: [] })
+  }
+
+  const submitQuote = async () => {
+    if (quoteFlow?.step !== 'review' || isSubmitting) return
+    setIsSubmitting(true)
+    try {
+      const { name, whatsapp, service, budget, message, selections } = quoteFlow.data
+      const result = await apiRequest('/api/leads', {
+        method: 'POST',
+        body: JSON.stringify({ name, whatsapp, service: service.slug, budget, message, selections }),
+      })
+      const confirmation = result.sheetSync?.status === 'synced'
+        ? 'Thank you! Your inquiry has been sent to Craftoza. Our team will contact you on WhatsApp.'
+        : 'Your inquiry has been received. Our team will contact you on WhatsApp.'
+      setQuoteFlow(null)
+      appendAssistantMessage(confirmation)
+    } catch (error) {
+      appendAssistantMessage(`Inquiry send nahi ho saki: ${error.message}. Please try again.`)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const closeAssistant = () => {
     setIsOpen(false)
     setQuestion('')
     setMessages([welcomeMessage])
+    setQuoteFlow(null)
   }
 
   return (
-    <div className={`assistant-widget ${isOpen ? 'assistant-widget-open' : ''}`}>
+    <div ref={widgetRef} className={`assistant-widget ${isOpen ? 'assistant-widget-open' : ''}`}>
       {isOpen && (
         <section className="assistant-panel" aria-label="Craftoza quick assistant">
           <div className="assistant-header">
@@ -154,7 +404,44 @@ export default function Assistant({ services = [] }) {
             {messages.map((message, index) => (
               <div className={`assistant-message assistant-message-${message.role}`} key={`${message.role}-${index}`}>
                 {message.role === 'assistant' && <span className="assistant-message-icon"><Bot size={14} /></span>}
-                <p>{message.text}</p>
+                <div className="assistant-message-content">
+                  <p>{message.text}</p>
+                  {message.showQuote && (
+                    <button className="button button-primary assistant-quote-button" type="button" disabled={Boolean(quoteFlow) || isSubmitting} onClick={beginQuoteFlow}>
+                      Get a Free Quote <ArrowUpRight size={14} />
+                    </button>
+                  )}
+                  {message.choices && (
+                    <div className="assistant-choices">
+                      {message.choices.map(({ label, value }) => {
+                        const selected = message.selectedValues?.includes(value)
+                        return (
+                          <button
+                            className={`assistant-choice ${selected ? 'assistant-choice-selected' : ''}`}
+                            type="button"
+                            key={value}
+                            aria-pressed={message.multiChoice ? Boolean(selected) : undefined}
+                            disabled={isSubmitting}
+                            onClick={() => chooseQuoteOption(value)}
+                          >
+                            {label}
+                          </button>
+                        )
+                      })}
+                      {message.selectionError && <span className="assistant-choice-error" role="alert">{message.selectionError}</span>}
+                      {message.continueSelection && (
+                        <button className="button button-primary assistant-quote-button" type="button" onClick={continueMultiSelection}>
+                          Continue <ArrowUpRight size={14} />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {message.confirmQuote && (
+                    <button className="button button-primary assistant-quote-button" type="button" disabled={isSubmitting} onClick={submitQuote}>
+                      {isSubmitting ? 'Sending inquiry...' : 'Confirm & Send Inquiry'} {!isSubmitting && <ArrowUpRight size={14} />}
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
             <div ref={messagesEndRef} />
@@ -167,9 +454,17 @@ export default function Assistant({ services = [] }) {
             </div>
           )}
           <form className="assistant-form" onSubmit={(event) => { event.preventDefault(); sendMessage() }}>
-            <label className="sr-only" htmlFor="assistant-question">Ask about Craftoza services</label>
-            <input id="assistant-question" value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Type your question..." maxLength={300} />
-            <button type="submit" aria-label="Send question" disabled={!question.trim()}><Send size={16} /></button>
+            <label className="sr-only" htmlFor="assistant-question">{quoteFlow ? 'Answer Craftoza quote questions' : 'Ask about Craftoza services'}</label>
+            <input
+              ref={questionInputRef}
+              id="assistant-question"
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder={quoteFlow?.step === 'name' ? 'Your full name...' : quoteFlow?.step === 'whatsapp' ? 'Your WhatsApp number...' : quoteFlow?.step === 'details' ? 'Describe your project...' : 'Type your question...'}
+              maxLength={quoteFlow?.step === 'details' ? 1200 : quoteFlow?.step === 'name' ? 100 : quoteFlow?.step === 'whatsapp' ? 40 : 300}
+              disabled={isSubmitting || ['service', 'budget', 'selection', 'review'].includes(quoteFlow?.step)}
+            />
+            <button type="submit" aria-label="Send question" disabled={!question.trim() || isSubmitting || ['service', 'budget', 'selection', 'review'].includes(quoteFlow?.step)}><Send size={16} /></button>
           </form>
           <p className="assistant-disclaimer">Instant FAQ answers. Final quote and timeline are confirmed by our team.</p>
         </section>
