@@ -1,0 +1,883 @@
+import { useEffect, useState } from 'react'
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  AlertTriangle,
+  BadgeCheck,
+  BarChart3,
+  Check,
+  ChevronDown,
+  Code2,
+  Film,
+  Globe,
+  Layers3,
+  LoaderCircle,
+  Menu,
+  Megaphone,
+  MessageCircle,
+  Palette,
+  Rocket,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Store,
+  Timer,
+  X,
+  Zap,
+} from 'lucide-react'
+import { apiRequest } from './api.js'
+
+const whatsappNumber = '918901346287'
+const whatsappUrl = `https://wa.me/${whatsappNumber}`
+const emptyFormValues = {
+  name: '',
+  phone: '',
+  service: '',
+  budget: '',
+  details: '',
+}
+
+const navLinks = [
+  ['Services', '#services'],
+  ['Why Us', '#why-us'],
+  ['Process', '#process'],
+  ['Portfolio', '#portfolio'],
+  ['Pricing', '#pricing'],
+]
+
+const platforms = [
+  { label: 'Shopify', icon: ShoppingBag },
+  { label: 'WordPress', icon: Globe },
+  { label: 'Wix', icon: Layers3 },
+  { label: 'React & Next.js', icon: Code2 },
+  { label: 'Android & iOS', icon: Smartphone },
+  { label: 'Tailwind CSS', icon: Palette },
+]
+
+const serviceIcons = { Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Smartphone, Store, Zap }
+
+const advantages = [
+  {
+    icon: Timer,
+    title: 'AI-accelerated speed',
+    description:
+      'Smart workflows help us move from idea to launch in as little as 5–10 days, without cutting corners.',
+    note: 'Less waiting, more momentum',
+  },
+  {
+    icon: Layers3,
+    title: 'All-in-one flexibility',
+    description:
+      'Choose a no-code store or a fully custom application. We match the technology to your goals.',
+    note: 'The right tools for your idea',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Mobile-first & SEO-ready',
+    description:
+      'Fast, responsive experiences with the essential on-page SEO foundations built in from day one.',
+    note: 'Made for people and search',
+  },
+]
+
+const steps = [
+  {
+    number: '01',
+    title: 'Free consultation',
+    description: 'We learn about your goals, audience, timeline, and budget.',
+  },
+  {
+    number: '02',
+    title: 'UI/UX design',
+    description: 'You get a clear, thoughtful design direction before we build.',
+  },
+  {
+    number: '03',
+    title: 'Fast AI-powered build',
+    description: 'We bring it to life with modern tools and careful craftsmanship.',
+  },
+  {
+    number: '04',
+    title: 'Launch & support',
+    description: 'Go live with confidence, then keep growing with our support.',
+  },
+]
+
+const projects = [
+  {
+    name: 'Hyperlocal Delivery Web App',
+    category: 'CUSTOM REACT / NODE',
+    description: 'Local commerce, made delightfully simple.',
+    className: 'delivery-art',
+    icon: Rocket,
+    metric: 'One smooth local checkout',
+  },
+  {
+    name: 'Urban Fashion Store',
+    category: 'SHOPIFY E-COMMERCE',
+    description: 'A bold storefront for everyday originals.',
+    className: 'fashion-art',
+    icon: ShoppingBag,
+    metric: 'A storefront built to sell',
+  },
+  {
+    name: 'Apex Multispecialty Clinic',
+    category: 'WORDPRESS WEBSITE',
+    description: 'A more welcoming way to find the right care.',
+    className: 'clinic-art',
+    icon: BadgeCheck,
+    metric: 'Care, clearly connected',
+  },
+]
+
+const plans = [
+  {
+    name: 'Starter',
+    detail: 'For businesses ready to look their best online.',
+    price: '₹7,999',
+    platform: 'Wix / WordPress',
+    service: 'business-website',
+    features: [
+      'Up to 5 polished pages',
+      'Mobile-friendly design',
+      'Contact form & map',
+      'Basic on-page SEO',
+      'Launch guidance',
+    ],
+  },
+  {
+    name: 'Growth E-Commerce',
+    detail: 'For ambitious brands ready to start selling.',
+    price: '₹14,999',
+    platform: 'Shopify',
+    service: 'ecommerce-store',
+    popular: true,
+    features: [
+      'Custom Shopify storefront',
+      'Up to 25 products added',
+      'Payments & shipping setup',
+      'Conversion-ready product pages',
+      'Mobile-first shopping experience',
+    ],
+  },
+  {
+    name: 'Custom Pro',
+    detail: 'For ideas that need a solution of their own.',
+    price: '₹29,999',
+    platform: 'Web / Android App',
+    service: 'mobile-apps',
+    features: [
+      'Tailored product planning',
+      'Custom UI/UX and development',
+      'Responsive web app',
+      'API-ready architecture',
+      'Deployment & launch support',
+    ],
+  },
+]
+
+function SectionHeading({ eyebrow, title, highlight, description, centered = true }) {
+  return (
+    <div className={`section-heading ${centered ? 'text-center' : ''}`}>
+      <span className="eyebrow">{eyebrow}</span>
+      <h2>
+        {title} {highlight && <span className="gradient-text">{highlight}</span>}
+      </h2>
+      {description && <p>{description}</p>}
+    </div>
+  )
+}
+
+function formatPrice(price) {
+  return price === null
+    ? 'Contact for quote'
+    : `₹${new Intl.NumberFormat('en-IN').format(price)}`
+}
+
+function readInitialSelections() {
+  const rawSelections = new URLSearchParams(window.location.search).get('selections')
+  if (!rawSelections) return {}
+
+  try {
+    const selections = JSON.parse(rawSelections)
+    if (!selections || typeof selections !== 'object' || Array.isArray(selections)) return {}
+    return Object.fromEntries(Object.entries(selections).filter(([, value]) =>
+      typeof value === 'string' || (Array.isArray(value) && value.every((item) => typeof item === 'string')),
+    ))
+  } catch {
+    return {}
+  }
+}
+
+function resolveSelections(groups, selected) {
+  return Object.fromEntries(groups.reduce((entries, group) => {
+    const value = selected[group.id] ?? group.defaultValue
+    if (value !== undefined) entries.push([group.id, value])
+    return entries
+  }, []))
+}
+
+function describeSelections(service, selected) {
+  return service.selectionGroups.flatMap((group) => {
+    const value = selected[group.id]
+    if (!value) return []
+    const values = Array.isArray(value) ? value : [value]
+    const labels = values
+      .map((item) => group.options.find((option) => option.value === item)?.label)
+      .filter(Boolean)
+    return labels.length ? [`${group.label}: ${labels.join(', ')}`] : []
+  })
+}
+
+function SelectionFields({ groups, value, onChange }) {
+  return (
+    <div className="selection-fields">
+      {groups.map((group) => (
+        <fieldset className="selection-group" key={group.id}>
+          <legend>{group.label}{group.required && <span>Required</span>}</legend>
+          {group.description && <p>{group.description}</p>}
+          <div className="selection-options">
+            {group.options.map((option) => {
+              const isMulti = group.type === 'multi'
+              const checked = isMulti
+                ? (value[group.id] || []).includes(option.value)
+                : (value[group.id] ?? group.defaultValue) === option.value
+              return (
+                <label className="selection-option" key={option.value}>
+                  <input
+                    checked={checked}
+                    name={group.id}
+                    onChange={(event) => onChange(group.id, option.value, event.target.checked, isMulti)}
+                    required={!isMulti && group.required}
+                    type={isMulti ? 'checkbox' : 'radio'}
+                    value={option.value}
+                  />
+                  <span>
+                    <strong>{option.label}</strong>
+                    {option.description && <small>{option.description}</small>}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      ))}
+    </div>
+  )
+}
+
+function ServiceDetailPage({ service, selections, onSelectionChange }) {
+  const Icon = serviceIcons[service.icon] || Sparkles
+  const resolvedSelections = resolveSelections(service.selectionGroups, selections)
+  const selectionQuery = encodeURIComponent(JSON.stringify(resolvedSelections))
+  const contactUrl = `/?service=${encodeURIComponent(service.slug)}&selections=${selectionQuery}#contact`
+
+  return (
+    <>
+      <header className="site-header">
+        <nav className="navbar page-container" aria-label="Main navigation">
+          <a className="brand" href="/" aria-label="Craftoza home">
+            <img src="/logo.png" alt="Craftoza" />
+          </a>
+          <a className="button button-primary nav-cta" href={contactUrl}>Get a Free Quote <ArrowUpRight size={16} /></a>
+        </nav>
+      </header>
+      <main className="service-page">
+        <div className="page-container">
+          <a className="service-back-link" href="/#services"><ArrowDownRight size={15} /> All services</a>
+          <section className="service-detail-hero">
+            <div className="service-detail-copy">
+              <span className="eyebrow">{service.category}</span>
+              <h1>{service.title}<span className="gradient-text">Built around your goals.</span></h1>
+              <p>{service.description}</p>
+              <a className="button button-primary button-large" href={contactUrl}>Discuss your project <ArrowRight size={16} /></a>
+            </div>
+            <div className="service-detail-price">
+              <span className="service-icon"><Icon size={22} /></span>
+              <small>STARTING FROM</small>
+              <strong>{formatPrice(service.startingPrice)}</strong>
+              {service.startingPrice !== null && <span>per {service.priceUnit}</span>}
+              <p>Final quote tailored to your requirements.</p>
+            </div>
+          </section>
+          <section className="service-detail-section">
+            <SectionHeading
+              eyebrow="PLAN YOUR PROJECT"
+              title="Tell us what"
+              highlight="you need."
+              description="Choose the closest options. We’ll use these details to prepare a more relevant project discussion."
+            />
+            <SelectionFields groups={service.selectionGroups} value={selections} onChange={onSelectionChange} />
+          </section>
+          <section className="service-detail-section">
+            <SectionHeading
+              eyebrow="WHAT'S INCLUDED"
+              title="A clear path from"
+              highlight="idea to launch."
+              description="Every project is planned around your needs, with clear deliverables and a real team to support you."
+            />
+            <div className="service-feature-grid">
+              {service.features.map((feature) => (
+                <div className="service-feature" key={feature}><Check size={16} />{feature}</div>
+              ))}
+            </div>
+          </section>
+          <section className="service-detail-section">
+            <SectionHeading
+              eyebrow="PACKAGES & PRICING"
+              title="A useful starting"
+              highlight="point."
+              description="These starting prices help you plan. We confirm the final scope and quote before any work begins."
+            />
+            <div className="service-package-grid">
+              {service.packages.map((plan) => (
+                <article className="service-package" key={plan.name}>
+                  <h3>{plan.name}</h3>
+                  <strong>{formatPrice(plan.price)}</strong>
+                  <p>{plan.detail}</p>
+                  <a className="text-link" href={contactUrl}>Ask about this package <ArrowRight size={14} /></a>
+                </article>
+              ))}
+            </div>
+            <p className="pricing-note payment-terms-note"><ShieldCheck size={15} /> Payment terms: 50% advance before work starts; the remaining 50% is due on completion, before final handover.</p>
+          </section>
+        </div>
+      </main>
+      <footer className="service-page-footer">
+        <div className="page-container"><a href="/">Craftoza</a><span>Have a different idea?</span><a href="/#services">Explore all services <ArrowRight size={14} /></a></div>
+      </footer>
+    </>
+  )
+}
+
+function DashboardPreview() {
+  return (
+    <div className="dashboard-wrap" aria-label="Preview of a custom analytics dashboard">
+      <div className="dashboard-glow" />
+      <div className="dashboard-card">
+        <div className="dashboard-topbar">
+          <div className="window-dots" aria-hidden="true"><i /><i /><i /></div>
+          <span>craftoza.studio</span>
+          <div className="live-pill"><span /> Live preview</div>
+        </div>
+        <div className="dashboard-body">
+          <aside className="dashboard-sidebar" aria-hidden="true">
+            <div className="sidebar-mark"><Layers3 size={17} /></div>
+            <span className="sidebar-active"><BarChart3 size={16} /></span>
+            <span><ShoppingBag size={16} /></span>
+            <span><MessageCircle size={16} /></span>
+            <span><Palette size={16} /></span>
+          </aside>
+          <div className="dashboard-content">
+            <div className="dashboard-heading">
+              <div>
+                <span className="dash-kicker">MONDAY, OCTOBER 21</span>
+                <h3>Your business, at a glance.</h3>
+              </div>
+              <div className="avatar-stack" aria-hidden="true"><span>C</span><span>+</span></div>
+            </div>
+            <div className="metric-grid">
+              <div className="metric-card">
+                <span>Revenue</span>
+                <strong>₹2,48,560</strong>
+                <small className="metric-up">↗ 18.6% <span>this month</span></small>
+              </div>
+              <div className="metric-card">
+                <span>Orders</span>
+                <strong>1,284</strong>
+                <small className="metric-up">↗ 12.4% <span>this month</span></small>
+              </div>
+            </div>
+            <div className="chart-card">
+              <div className="chart-header"><span>Store performance</span><span>Last 7 days <ChevronDown size={13} /></span></div>
+              <div className="chart-values"><strong>₹84,240</strong><small>+14.8% <span>vs last week</span></small></div>
+              <div className="chart-area" aria-hidden="true">
+                <div className="chart-lines"><i /><i /><i /><i /></div>
+                <svg viewBox="0 0 520 126" preserveAspectRatio="none">
+                  <defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3b82f6" stopOpacity=".35" /><stop offset="100%" stopColor="#06b6d4" stopOpacity="0" /></linearGradient></defs>
+                  <path d="M0 105 C35 98 50 83 80 91 S125 71 155 79 S198 62 225 72 S270 47 300 58 S344 34 370 47 S415 23 440 34 S484 12 520 18 L520 126 L0 126Z" fill="url(#chartFill)" />
+                  <path d="M0 105 C35 98 50 83 80 91 S125 71 155 79 S198 62 225 72 S270 47 300 58 S344 34 370 47 S415 23 440 34 S484 12 520 18" fill="none" stroke="#38bdf8" strokeWidth="3" />
+                </svg>
+              </div>
+              <div className="chart-labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+            </div>
+            <div className="dashboard-footer"><span><span className="online-dot" /> All systems looking good</span><span>Updated just now</span></div>
+          </div>
+        </div>
+      </div>
+      <div className="floating-note"><span className="note-icon"><Zap size={16} fill="currentColor" /></span><span><strong>Built for growth</strong><small>Every detail, working harder.</small></span></div>
+      <div className="floating-counter"><span>↗</span><strong>3x</strong><small>faster to launch</small></div>
+    </div>
+  )
+}
+
+function ProjectArtwork({ project }) {
+  const Icon = project.icon
+  return (
+    <div className={`project-art ${project.className}`}>
+      <div className="art-browser">
+        <div className="art-browser-bar"><span /><span /><span /><i>craftoza.in / showcase</i></div>
+        <div className="art-canvas">
+          {project.className === 'delivery-art' && (
+            <>
+              <div className="delivery-copy"><span>FRESH, FROM YOUR NEIGHBORHOOD</span><strong>Good things<br />are close.</strong><i>Shop your local favorites.</i><b>Explore nearby <ArrowRight size={12} /></b></div>
+              <div className="delivery-bag"><ShoppingBag size={38} /><span>FRESH<br />DAILY</span></div>
+              <div className="delivery-spark">✳</div>
+            </>
+          )}
+          {project.className === 'fashion-art' && (
+            <>
+              <div className="fashion-label"><span>NEW DROP / 2025</span><strong>MADE<br />TO MOVE.</strong><i>Find your new everyday.</i><b>SHOP THE DROP <ArrowRight size={11} /></b></div>
+              <div className="fashion-model"><span /><i /><b /></div>
+              <div className="fashion-circle" />
+            </>
+          )}
+          {project.className === 'clinic-art' && (
+            <>
+              <div className="clinic-copy"><span>CARE THAT PUTS YOU FIRST</span><strong>Better care.<br /><i>Closer to home.</i></strong><p>Expert people. Thoughtful care.</p><b>Find a specialist <ArrowRight size={12} /></b></div>
+              <div className="clinic-cross">+</div>
+              <div className="clinic-card"><BadgeCheck size={18} /><span>Trusted care<br /><strong>All in one place</strong></span></div>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="art-label"><span><Icon size={15} /> Made for real businesses</span><ArrowUpRight size={17} /></div>
+    </div>
+  )
+}
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [formValues, setFormValues] = useState(() => ({
+    ...emptyFormValues,
+    service: new URLSearchParams(window.location.search).get('service') || '',
+  }))
+  const [selections, setSelections] = useState(readInitialSelections)
+  const [services, setServices] = useState([])
+  const [servicesError, setServicesError] = useState('')
+  const [serviceDetails, setServiceDetails] = useState(null)
+  const [serviceDetailsError, setServiceDetailsError] = useState('')
+  const [serviceDetailsLoading, setServiceDetailsLoading] = useState(true)
+  const [inquiryLink, setInquiryLink] = useState('')
+  const [sheetSyncStatus, setSheetSyncStatus] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const serviceSlug = window.location.pathname.match(/^\/services\/([a-z0-9-]+)\/?$/)?.[1] || ''
+
+  useEffect(() => {
+    apiRequest('/api/services')
+      .then(({ services: catalog }) => setServices(catalog))
+      .catch((error) => setServicesError(error.message))
+  }, [])
+
+  useEffect(() => {
+    if (!serviceSlug) return undefined
+
+    let active = true
+    apiRequest(`/api/services/${encodeURIComponent(serviceSlug)}`)
+      .then(({ service }) => {
+        if (active) setServiceDetails(service)
+      })
+      .catch((error) => {
+        if (active) setServiceDetailsError(error.message)
+      })
+      .finally(() => {
+        if (active) setServiceDetailsLoading(false)
+      })
+
+    return () => { active = false }
+  }, [serviceSlug])
+
+  const closeMenu = () => setMenuOpen(false)
+
+  const selectPlan = (service) => {
+    setFormValues((current) => ({ ...current, service }))
+    setSelections({})
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const updateField = (event) => {
+    const { name, value } = event.target
+    setFormValues((current) => ({ ...current, [name]: value }))
+    if (name === 'service') setSelections({})
+    setInquiryLink('')
+    setSheetSyncStatus('')
+    setSubmitError('')
+  }
+
+  const updateSelection = (groupId, optionValue, checked, isMulti) => {
+    setSelections((current) => {
+      if (!isMulti) return { ...current, [groupId]: optionValue }
+      const selected = current[groupId] || []
+      return {
+        ...current,
+        [groupId]: checked
+          ? [...new Set([...selected, optionValue])]
+          : selected.filter((item) => item !== optionValue),
+      }
+    })
+    setInquiryLink('')
+    setSheetSyncStatus('')
+    setSubmitError('')
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    const selectedService = services.find((service) => service.slug === formValues.service)
+    if (!selectedService) {
+      setSubmitError('Please choose a service before sending your inquiry.')
+      setIsSubmitting(false)
+      return
+    }
+
+    const selectedOptions = resolveSelections(selectedService.selectionGroups, selections)
+    const missingGroup = selectedService.selectionGroups.find((group) => {
+      const selected = selectedOptions[group.id]
+      return group.required && (group.type === 'multi'
+        ? !Array.isArray(selected) || selected.length === 0
+        : !selected)
+    })
+    if (missingGroup) {
+      setSubmitError(`Please complete: ${missingGroup.label}`)
+      setIsSubmitting(false)
+      return
+    }
+
+    const payload = {
+      name: formValues.name,
+      whatsapp: formValues.phone,
+      service: formValues.service,
+      budget: formValues.budget,
+      message: formValues.details,
+      selections: selectedOptions,
+    }
+    const inquiry = [
+      'Hi Craftoza! I would like to discuss a project.',
+      `Name: ${payload.name}`,
+      `WhatsApp: ${payload.whatsapp}`,
+      `Service: ${selectedService?.title || payload.service}`,
+      `Budget: ${payload.budget || 'Not specified'}`,
+      ...describeSelections(selectedService, selectedOptions),
+      `Project details: ${payload.message}`,
+    ].join('\n')
+
+    try {
+      const result = await apiRequest('/api/leads', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+      setSheetSyncStatus(result.sheetSync?.status || 'not_configured')
+      setInquiryLink(`${whatsappUrl}?text=${encodeURIComponent(inquiry)}`)
+      setFormValues(emptyFormValues)
+      setSelections({})
+    } catch (error) {
+      setSubmitError(`We couldn’t save your inquiry: ${error.message}`)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  if (serviceSlug) {
+    if (serviceDetailsLoading) return <main className="service-page page-container"><p className="service-page-status">Loading service details...</p></main>
+    if (serviceDetailsError || !serviceDetails) {
+      return (
+        <main className="service-page page-container">
+          <p className="service-page-status" role="alert">{serviceDetailsError || 'Service not found.'}</p>
+          <a className="button button-outline" href="/#services">Back to services</a>
+        </main>
+      )
+    }
+    return <ServiceDetailPage service={serviceDetails} selections={selections} onSelectionChange={updateSelection} />
+  }
+
+  const activeService = services.find((service) => service.slug === formValues.service)
+
+  return (
+    <>
+      <header className="site-header">
+        <nav className="navbar page-container" aria-label="Main navigation">
+          <a className="brand" href="#home" aria-label="Craftoza home" onClick={closeMenu}>
+            <img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza" />
+          </a>
+          <div className={`nav-links ${menuOpen ? 'nav-links-open' : ''}`}>
+            {navLinks.map(([label, href]) => (
+              <a key={href} href={href} onClick={closeMenu}>{label}</a>
+            ))}
+            <a className="nav-mobile-cta" href="#contact" onClick={closeMenu}>Get a Free Quote <ArrowUpRight size={15} /></a>
+          </div>
+          <a className="button button-primary nav-cta" href="#contact">Get a Free Quote <ArrowUpRight size={16} /></a>
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero-section" id="home">
+          <div className="hero-grid page-container">
+            <div className="hero-copy">
+              <div className="hero-badge"><span>⚡</span> AI-Accelerated Web &amp; App Development</div>
+              <h1>We Build High-Converting Websites &amp; Mobile Apps — <span className="gradient-text">3x Faster.</span></h1>
+              <p className="hero-description">From custom-coded React &amp; Android apps to sleek Shopify, WordPress, and Wix stores—Craftoza turns your business idea into a revenue-generating digital product.</p>
+              <div className="hero-actions">
+                <a className="button button-primary button-large" href="#contact">Start Your Project <ArrowRight size={17} /></a>
+                <a className="button button-whatsapp button-large" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={17} /> Chat on WhatsApp</a>
+              </div>
+              <div className="hero-proof">
+                <div className="proof-avatars" aria-hidden="true"><span>C</span><span>W</span><span>A</span><span>+</span></div>
+                <div><strong>Good ideas deserve great execution.</strong><span>Built around your business, from day one.</span></div>
+              </div>
+              <a className="hero-scroll" href="#services"><span>Scroll to explore</span><ArrowDownRight size={15} /></a>
+            </div>
+            <DashboardPreview />
+          </div>
+          <div className="hero-bottom-glow" />
+        </section>
+
+        <section className="platform-strip" aria-label="Platforms and technologies">
+          <div className="page-container platform-row">
+            <span className="platform-label">The right tech for<br />what you want to build</span>
+            <div className="platform-list">
+              {platforms.map(({ label, icon: Icon }) => (
+                <span className="platform-badge" key={label}><Icon size={17} />{label}</span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section services-section" id="services">
+          <div className="page-container">
+            <SectionHeading
+              eyebrow="WHAT WE DO"
+              title="One creative partner."
+              highlight="Every digital need."
+              description="From your first online store to your next big app idea, we bring the design, technology, and momentum to make it happen."
+            />
+            {servicesError && <p className="form-error" role="alert">{servicesError}</p>}
+            <div className="services-grid">
+              {services.map((service, index) => {
+                const Icon = serviceIcons[service.icon] || Sparkles
+                return (
+                  <a className="service-card service-card-link" href={`/services/${service.slug}`} key={service.slug}>
+                    <div className="service-card-top"><span className="service-icon"><Icon size={21} /></span><span className="card-number">{String(index + 1).padStart(2, '0')}</span></div>
+                    <h3>{service.title}</h3>
+                    <p>{service.summary}</p>
+                    <div className="tag-list"><span>{service.category}</span></div>
+                    <span className="text-link">View service &amp; rates <ArrowRight size={14} /></span>
+                  </a>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="section why-section" id="why-us">
+          <div className="page-container">
+            <SectionHeading
+              eyebrow="THE CRAFTOZA DIFFERENCE"
+              title="Big-agency thinking."
+              highlight="Small-team care."
+              description="No confusing hand-offs. No bloated timelines. Just a focused team that gets invested in your success."
+            />
+            <div className="advantages-grid">
+              {advantages.map(({ icon: Icon, title, description, note }, index) => (
+                <article className="advantage-card" key={title}>
+                  <div className="advantage-top"><span className="advantage-icon"><Icon size={21} /></span><span className="advantage-index">0{index + 1}</span></div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <div className="advantage-note"><Check size={14} />{note}</div>
+                </article>
+              ))}
+            </div>
+            <div className="promise-banner">
+              <div className="promise-icon"><Sparkles size={20} /></div>
+              <div><strong>Your idea gets our full attention.</strong><span>Clear communication, thoughtful work, and a real person in your corner.</span></div>
+              <a className="button button-outline" href="#contact">Meet your team <ArrowRight size={15} /></a>
+            </div>
+          </div>
+        </section>
+
+        <section className="section process-section" id="process">
+          <div className="page-container">
+            <SectionHeading
+              eyebrow="A SIMPLE, CLEAR PROCESS"
+              title="From “what if?”"
+              highlight="to “we’re live.”"
+              description="A collaborative, no-surprises process that keeps your project moving and you in the loop."
+            />
+            <div className="process-grid">
+              {steps.map(({ number, title, description }, index) => (
+                <article className="process-step" key={number}>
+                  <div className="step-marker"><span>{number}</span>{index < steps.length - 1 && <i />}</div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section portfolio-section" id="portfolio">
+          <div className="page-container">
+            <div className="portfolio-heading">
+              <SectionHeading
+                centered={false}
+                eyebrow="SELECTED WORK"
+                title="Made to make"
+                highlight="a difference."
+                description="A glimpse at the kinds of digital experiences we love bringing to life."
+              />
+              <a className="button button-outline portfolio-link" href="#contact">Have a project in mind? <ArrowUpRight size={15} /></a>
+            </div>
+            <div className="projects-grid">
+              {projects.map((project) => (
+                <article className="project-card" key={project.name}>
+                  <ProjectArtwork project={project} />
+                  <div className="project-copy">
+                    <span className="project-category">{project.category}</span>
+                    <div className="project-title-row"><h3>{project.name}</h3><span><ArrowUpRight size={16} /></span></div>
+                    <p>{project.description}</p>
+                    <div className="project-metric"><Check size={14} />{project.metric}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section pricing-section" id="pricing">
+          <div className="page-container">
+            <SectionHeading
+              eyebrow="STRAIGHTFORWARD STARTING POINTS"
+              title="A plan for your"
+              highlight="next big step."
+              description="Choose a starting point. We’ll shape the details around your goals, features, and timeline."
+            />
+            <div className="pricing-grid">
+              {plans.map((plan) => (
+                <article className={`pricing-card ${plan.popular ? 'pricing-popular' : ''}`} key={plan.name}>
+                  {plan.popular && <div className="popular-ribbon"><Sparkles size={13} /> MOST POPULAR</div>}
+                  <span className="plan-platform">{plan.platform}</span>
+                  <h3>{plan.name}</h3>
+                  <p className="plan-detail">{plan.detail}</p>
+                  <div className="plan-price"><strong>{plan.price}</strong><span>onwards</span></div>
+                  <span className="plan-includes">A thoughtful starting point includes:</span>
+                  <ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul>
+                  <button className={`button ${plan.popular ? 'button-primary' : 'button-outline'} plan-button`} type="button" onClick={() => selectPlan(plan.service)}>
+                    Select Plan <ArrowRight size={16} />
+                  </button>
+                  <small>Final quote tailored to your project.</small>
+                </article>
+              ))}
+            </div>
+            <p className="pricing-note"><ShieldCheck size={15} /> No hidden fees. You’ll know exactly what’s included before we start.</p>
+            <p className="pricing-note payment-terms-note"><ShieldCheck size={15} /> Payment terms: 50% advance before work starts; the remaining 50% is due on completion, before final handover.</p>
+          </div>
+        </section>
+
+        <section className="section contact-section" id="contact">
+          <div className="page-container contact-layout">
+            <div className="contact-copy">
+              <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+              <h2>Tell us what you’re <span className="gradient-text">dreaming up.</span></h2>
+              <p>Share a few details and we’ll get back to you with thoughtful next steps. No pressure, no hard sell—just a real conversation.</p>
+              <div className="contact-assurances">
+                <span><Check size={15} /> Free, no-obligation consultation</span>
+                <span><Check size={15} /> A reply within one business day</span>
+                <span><Check size={15} /> Talk directly with your project team</span>
+              </div>
+              <a className="contact-email" href="mailto:gs8901346287@gmail.com"><span className="email-icon">@</span><span><small>PREFER EMAIL?</small><strong>gs8901346287@gmail.com</strong></span><ArrowUpRight size={17} /></a>
+            </div>
+            <div className="contact-form-card">
+              <div className="form-heading"><span className="form-heading-icon"><MessageCircle size={18} /></span><div><h3>Let’s make it happen.</h3><p>Tell us a little about your project.</p></div></div>
+              {inquiryLink && (
+                <div className={`success-message ${sheetSyncStatus === 'synced' ? '' : 'success-message-pending'}`} role="status" aria-live="polite">
+                  <span className={`success-check ${sheetSyncStatus === 'synced' ? '' : 'success-warning'}`}>
+                    {sheetSyncStatus === 'synced' ? <Check size={16} /> : <AlertTriangle size={16} />}
+                  </span>
+                  <div><strong>
+                    {sheetSyncStatus === 'synced'
+                      ? 'Thank you! Your inquiry has been saved to our leads sheet.'
+                      : 'Your inquiry was saved locally, but could not be sent to the Croftoza Leads sheet. Please also send it on WhatsApp so our team receives it.'}
+                  </strong></div>
+                  <a className="button button-whatsapp" href={inquiryLink} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Send on WhatsApp <ArrowUpRight size={14} /></a>
+                </div>
+              )}
+              {submitError && <p className="form-error" role="alert">{submitError}</p>}
+              <form className="lead-form" onSubmit={handleSubmit}>
+                <div className="form-row">
+                  <label>Full name<input autoComplete="name" name="name" onChange={updateField} placeholder="e.g. Priya Sharma" required value={formValues.name} /></label>
+                  <label>WhatsApp number<input autoComplete="tel" inputMode="tel" name="phone" onChange={updateField} placeholder="+91 98765 43210" required type="tel" value={formValues.phone} /></label>
+                </div>
+                <div className="form-row">
+                  <label>What can we help with?
+                    <select name="service" onChange={updateField} required value={formValues.service}>
+                      <option disabled value="">Choose a service</option>
+                      {services.map((service) => <option value={service.slug} key={service.slug}>{service.title}</option>)}
+                    </select>
+                  </label>
+                  <label>Approximate budget
+                    <select name="budget" onChange={updateField} value={formValues.budget}>
+                      <option value="">Select a budget</option>
+                      <option value="₹8,000 – ₹15,000">₹8,000 – ₹15,000</option>
+                      <option value="₹15,000 – ₹30,000">₹15,000 – ₹30,000</option>
+                      <option value="₹30,000 – ₹75,000">₹30,000 – ₹75,000</option>
+                      <option value="₹75,000+">₹75,000+</option>
+                      <option value="Need a recommendation">I’m not sure yet</option>
+                    </select>
+                  </label>
+                </div>
+                {activeService && (
+                  <SelectionFields
+                    groups={activeService.selectionGroups}
+                    value={selections}
+                    onChange={updateSelection}
+                  />
+                )}
+                <label>Tell us about your project<textarea maxLength={1200} name="details" onChange={updateField} placeholder="What are you building? What would success look like?" required rows={4} value={formValues.details} /></label>
+                <button className="button button-primary form-submit" type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? <><LoaderCircle className="animate-spin" size={16} /> Sending...</> : <>Send my project details <ArrowRight size={16} /></>}
+                </button>
+                <span className="form-privacy"><ShieldCheck size={13} /> Your details stay private. We’ll only use them to get back to you.</span>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="page-container">
+          <div className="footer-main">
+            <div className="footer-brand">
+              <a href="#home" aria-label="Craftoza home"><img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza" /></a>
+              <p>Good ideas, thoughtfully made.<br />AI-accelerated web &amp; app development for businesses with big plans.</p>
+              <a className="footer-email" href="mailto:gs8901346287@gmail.com">gs8901346287@gmail.com <ArrowUpRight size={14} /></a>
+            </div>
+            <div className="footer-links"><strong>EXPLORE</strong>{navLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
+            <div className="footer-links"><strong>WHAT WE BUILD</strong><a href="#services">E-commerce stores</a><a href="#services">Business websites</a><a href="#services">Custom apps</a><a href="#services">Redesign &amp; speed</a><a href="/services/cybersecurity">Cybersecurity</a></div>
+            <div className="footer-cta"><span className="footer-cta-mark"><Sparkles size={16} /></span><strong>Have a good idea?</strong><p>Let’s give it a great home on the internet.</p><a href="#contact">Start a conversation <ArrowRight size={14} /></a></div>
+          </div>
+          <div className="footer-bottom"><span>© {new Date().getFullYear()} Craftoza. Made with care.</span><span>Designed for your next big thing <span className="footer-heart">✳</span></span><a href="#home">Back to top ↑</a></div>
+        </div>
+      </footer>
+
+      <a className="floating-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="Chat with Craftoza on WhatsApp">
+        <MessageCircle size={22} />
+        <span>Let’s chat</span>
+      </a>
+    </>
+  )
+}
+
+export default App
