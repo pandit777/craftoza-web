@@ -232,6 +232,91 @@ function describeSelections(service, selected) {
   })
 }
 
+const publicSiteUrl = 'https://craftoza-web-dxim.vercel.app'
+
+function upsertMeta(attribute, key, content) {
+  let meta = document.head.querySelector(`meta[${attribute}="${key}"]`)
+  if (!meta) {
+    meta = document.createElement('meta')
+    meta.setAttribute(attribute, key)
+    document.head.append(meta)
+  }
+  meta.setAttribute('content', content)
+}
+
+function updateSeoMetadata(service) {
+  const isStore = service?.slug === 'ecommerce-store'
+  const title = service
+    ? isStore
+      ? 'Build a Digital Store | E-Commerce Services | Craftoza'
+      : `${service.title} Services | Craftoza`
+    : 'Craftoza | Build a Digital Store, Website & Apps'
+  const description = service
+    ? isStore
+      ? 'Build a digital store with Shopify or WooCommerce. Get a mobile-first storefront, product setup, and payment and shipping configuration from Craftoza.'
+      : `${service.summary} ${service.startingPrice ? `Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.` : 'Request a tailored quote.'}`
+    : 'Build a digital store with Craftoza: Shopify and WooCommerce e-commerce, business websites, and custom apps. Store packages start at ₹14,999.'
+  const canonicalUrl = service
+    ? `${publicSiteUrl}/services/${service.slug}`
+    : `${publicSiteUrl}/`
+  const shortDescription = description.length > 160
+    ? `${description.slice(0, 157).trimEnd()}...`
+    : description
+
+  document.title = title
+  upsertMeta('name', 'description', shortDescription)
+  upsertMeta('property', 'og:title', title)
+  upsertMeta('property', 'og:description', shortDescription)
+  upsertMeta('property', 'og:url', canonicalUrl)
+  upsertMeta('name', 'twitter:title', title)
+  upsertMeta('name', 'twitter:description', shortDescription)
+
+  let canonical = document.head.querySelector('link[rel="canonical"]')
+  if (!canonical) {
+    canonical = document.createElement('link')
+    canonical.rel = 'canonical'
+    document.head.append(canonical)
+  }
+  canonical.href = canonicalUrl
+
+  const structuredData = service
+    ? {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: service.title,
+      description: shortDescription,
+      provider: {
+        '@type': 'Organization',
+        name: 'Craftoza',
+        url: `${publicSiteUrl}/`,
+      },
+      url: canonicalUrl,
+      ...(service.startingPrice !== null && {
+        offers: {
+          '@type': 'Offer',
+          price: service.startingPrice,
+          priceCurrency: 'INR',
+          url: canonicalUrl,
+        },
+      }),
+    }
+    : {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Craftoza',
+      url: `${publicSiteUrl}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${publicSiteUrl}/logo.png`,
+        width: 951,
+        height: 412,
+      },
+    }
+
+  const schemaScript = document.getElementById('craftoza-structured-data')
+  if (schemaScript) schemaScript.textContent = JSON.stringify(structuredData)
+}
+
 function SelectionFields({ groups, value, onChange }) {
   return (
     <div className="selection-fields">
@@ -280,7 +365,7 @@ function ServiceDetailPage({ service, selections, onSelectionChange, services })
       <header className="site-header">
         <nav className="navbar page-container" aria-label="Main navigation">
           <a className="brand" href="/" aria-label="Craftoza home">
-            <img src="/logo.png" alt="Craftoza" />
+            <img src="/logo.png" alt="Craftoza logo" />
           </a>
           <a className="button button-primary nav-cta" href={contactUrl}>Get a Free Quote <ArrowUpRight size={16} /></a>
         </nav>
@@ -291,7 +376,7 @@ function ServiceDetailPage({ service, selections, onSelectionChange, services })
           <section className="service-detail-hero">
             <div className="service-detail-copy">
               <span className="eyebrow">{service.category}</span>
-              <h1>{service.title}<span className="gradient-text">Built around your goals.</span></h1>
+              <h1>{service.title}<span className="gradient-text">{service.slug === 'ecommerce-store' ? 'Build a digital store that’s ready to sell.' : 'Built around your goals.'}</span></h1>
               <p>{service.description}</p>
               <a className="button button-primary button-large" href={contactUrl}>Discuss your project <ArrowRight size={16} /></a>
             </div>
@@ -469,6 +554,10 @@ function App() {
   const serviceSlug = window.location.pathname.match(/^\/services\/([a-z0-9-]+)\/?$/)?.[1] || ''
 
   useEffect(() => {
+    updateSeoMetadata(serviceDetails)
+  }, [serviceDetails])
+
+  useEffect(() => {
     apiRequest('/api/services')
       .then(({ services: catalog }) => setServices(catalog))
       .catch((error) => setServicesError(error.message))
@@ -604,7 +693,7 @@ function App() {
       <header className="site-header">
         <nav className="navbar page-container" aria-label="Main navigation">
           <a className="brand" href="#home" aria-label="Craftoza home" onClick={closeMenu}>
-            <img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza" />
+            <img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza logo" />
           </a>
           <div className={`nav-links ${menuOpen ? 'nav-links-open' : ''}`}>
             {navLinks.map(([label, href]) => (
@@ -630,7 +719,7 @@ function App() {
           <div className="hero-grid page-container">
             <div className="hero-copy">
               <div className="hero-badge"><span>⚡</span> AI-Accelerated Web &amp; App Development</div>
-              <h1>We Build High-Converting Websites &amp; Mobile Apps — <span className="gradient-text">3x Faster.</span></h1>
+              <h1>Build a Digital Store, Website &amp; Mobile Apps — <span className="gradient-text">Built for Your Business.</span></h1>
               <p className="hero-description">From custom-coded React &amp; Android apps to sleek Shopify, WordPress, and Wix stores—Craftoza turns your business idea into a revenue-generating digital product.</p>
               <div className="hero-actions">
                 <a className="button button-primary button-large" href="#contact">Start Your Project <ArrowRight size={17} /></a>
@@ -861,7 +950,7 @@ function App() {
         <div className="page-container">
           <div className="footer-main">
             <div className="footer-brand">
-              <a href="#home" aria-label="Craftoza home"><img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza" /></a>
+              <a href="#home" aria-label="Craftoza home"><img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza logo" /></a>
               <p>Good ideas, thoughtfully made.<br />AI-accelerated web &amp; app development for businesses with big plans.</p>
               <a className="footer-email" href="mailto:gs8901346287@gmail.com">gs8901346287@gmail.com <ArrowUpRight size={14} /></a>
             </div>

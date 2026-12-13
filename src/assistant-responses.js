@@ -214,6 +214,7 @@ const copy = {
     payment: 'Payment terms are 50% advance before work starts and the remaining 50% on completion, before final handover.',
     process: 'Our process is: understand your goals and requirements → agree the scope and quote → collect the 50% advance → design/build → review and test → complete payment and hand over. Timeline and revision terms are confirmed in the project scope.',
     platform: 'Yes. Shopify, Wix, WordPress/WooCommerce, or a custom build may fit, depending on the project. We recommend a platform after checking your products/content, required features, integrations, budget, and who will maintain it.',
+    extraPagePrice: 'The listed starter business website is ₹7,999 for up to 5 pages. More than 5 pages are outside that starter scope, and the catalog does not list a fixed per-page rate. The quote depends on the total page count, whether pages need unique layouts, and any added content or features such as forms and integrations. Tell us how many pages you need and which ones are unique, and the team can prepare an exact quote.',
     time: 'A simple website may take about 5–10 days. Custom software and apps take longer depending on features, integrations, content readiness, feedback, and approvals. Video turnaround depends on footage length and edit requirements. We confirm a realistic schedule after reviewing the scope; these are estimates, not a guaranteed deadline.',
     revision: 'One revision is listed for the single video and single graphic offerings. For other services, the number of review rounds and what counts as a revision should be agreed in the quote before work begins.',
     hosting: 'Domain, hosting, paid platform plans, third-party subscriptions, ad spend, and paid licenses are not specified as included in every package. Please ask us to list any such costs explicitly in your quote before approving it.',
@@ -244,6 +245,7 @@ const copy = {
     payment: 'भुगतान की शर्तें: काम शुरू होने से पहले 50% अग्रिम और बाकी 50% काम पूरा होने पर, अंतिम handover से पहले देना होगा।',
     process: 'काम के चरण: आपके लक्ष्य और ज़रूरतें समझना → काम का दायरा और quote तय करना → 50% अग्रिम → design/development → समीक्षा और testing → बाकी भुगतान और handover। समय-सीमा और revisions की शर्तें project scope में तय होंगी।',
     platform: 'हाँ। काम के अनुसार Shopify, Wix, WordPress/WooCommerce या custom build सही हो सकता है। सुझाव देने से पहले हम आपके products/content, ज़रूरी features, integrations, budget और आगे maintenance कौन करेगा—यह समझेंगे।',
+    extraPagePrice: 'सूचीबद्ध starter business website ₹7,999 से शुरू होती है और इसमें 5 तक pages हैं। 5 से अधिक pages इस starter scope से बाहर हैं; catalog में हर अतिरिक्त page की fixed कीमत नहीं दी गई है। कुल pages, अलग-अलग layouts, content और forms/integrations जैसे features के अनुसार quote तय होगा। कितने pages चाहिए और उनमें से कितने अलग design वाले होंगे, यह बताएँ—team exact quote देगी।',
     time: 'एक साधारण website में लगभग 5–10 दिन लग सकते हैं। Custom software और apps में features, integrations, content तैयार होने, feedback और approvals के अनुसार अधिक समय लग सकता है। Video delivery footage की लंबाई और editing पर निर्भर है। Scope देखकर वास्तविक समय बताया जाएगा; यह अनुमान है, पक्की deadline नहीं।',
     revision: 'Single video और single graphic सेवाओं में एक revision शामिल है। दूसरी सेवाओं के लिए review rounds और revision में क्या शामिल होगा, यह काम शुरू होने से पहले quote में तय कर लें।',
     hosting: 'हर package में domain, hosting, paid platform plans, third-party subscriptions, ad spend या paid licenses शामिल हैं या नहीं—यह पहले से तय नहीं है। Quote मंज़ूर करने से पहले इन संभावित खर्चों की स्पष्ट जानकारी लें।',
@@ -274,6 +276,7 @@ const copy = {
     payment: 'Payment terms: kaam start hone se pehle 50% advance aur baaki 50% completion par, final handover se pehle.',
     process: 'Process: aapke goals aur requirements samajhna → scope aur quote agree karna → 50% advance → design/build → review aur testing → remaining payment aur handover. Timeline aur revision terms project scope mein confirm hote hain.',
     platform: 'Haan. Project ke hisaab se Shopify, Wix, WordPress/WooCommerce ya custom build suitable ho sakta hai. Recommendation se pehle products/content, required features, integrations, budget aur maintenance kaun karega—yeh check karte hain.',
+    extraPagePrice: 'Listed starter business website ₹7,999 se hai aur ismein up to 5 pages hain. 5 se zyada pages starter scope se bahar hain; catalog mein per-page extra rate fixed nahi hai. Total pages, unique layouts, content aur forms/integrations jaise features ke hisaab se quote change hoga. Kitne pages chahiye aur kitne alag layouts honge, batayein—team exact quote de sakti hai.',
     time: 'Simple website mein around 5–10 din lag sakte hain. Custom software/apps ka time features, integrations, content readiness, feedback aur approvals par depend karta hai. Video turnaround footage length aur edit requirements ke hisaab se hota hai. Scope review ke baad realistic schedule confirm hoga; yeh estimate hai, guaranteed deadline nahi.',
     revision: 'Single video aur single graphic offerings mein one revision listed hai. Baaki services ke liye review rounds aur revision ka scope quote mein work start hone se pehle agree karna chahiye.',
     hosting: 'Har package mein domain, hosting, paid platform plans, third-party subscriptions, ad spend ya paid licenses included hone ki guarantee nahi hai. Quote approve karne se pehle possible extra costs clearly confirm kar lein.',
@@ -299,6 +302,19 @@ function isTimeQuestion(message) {
   return timeQuestion.test(message) || includesAny(message, timeQuestionHindi)
 }
 
+function isAdditionalPageQuestion(message) {
+  const pageCount = message.match(/\b(\d+)\s*(?:pages?|पेज|पृष्ठ)\b/u)
+  const morePages = includesAny(message, [
+    'more page', 'extra page', 'additional page', 'over 5 page', 'above 5 page',
+    'more than 5 page', '5 or more page', '5+ page', 'beyond 5 page',
+    'jyada page', 'zyada page', 'adhik page', 'upar page', 'se jyada',
+    'se zyada', 'se adhik', 'अधिक पेज', 'ज्यादा पेज', 'ज़्यादा पेज',
+    'अतिरिक्त पेज', 'से अधिक पेज', 'से ज्यादा पेज', 'से ज़्यादा पेज',
+  ])
+  return Boolean(pageCount && Number(pageCount[1]) > 5)
+    || (includesAny(message, ['page', 'pages', 'पेज', 'पृष्ठ']) && morePages)
+}
+
 export function isQuoteRelevant(message, services) {
   const normalized = normalizeMessage(message)
   const excluded = excludedServiceSlugs(normalized)
@@ -306,6 +322,7 @@ export function isQuoteRelevant(message, services) {
     || matchingServiceOutsideExclusions(normalized, services, excluded).length > 0
     || isPriceQuestion(normalized)
     || isTimeQuestion(normalized)
+    || isAdditionalPageQuestion(normalized)
 }
 
 function getStartingPrice(service) {
@@ -471,6 +488,10 @@ export function createAnswer(rawMessage, services, language, variant = 0, langua
 
   if (includesAny(message, ['shopify', 'wix', 'wordpress', 'woocommerce', 'platform', 'प्लेटफॉर्म', 'प्लेटफार्म'])) {
     return addAnswerOpener(`${words.platform}\n\n${words.contact}`, words, variant)
+  }
+
+  if (isAdditionalPageQuestion(message)) {
+    return addAnswerOpener(words.extraPagePrice, words, variant)
   }
 
   if (asksForTime) {

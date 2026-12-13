@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/</loc>
+    <image:image>
+      <image:loc>https://craftoza-web-dxim.vercel.app/logo.png</image:loc>
+      <image:title>Craftoza logo</image:title>
+      <image:caption>Craftoza, AI-powered web agency</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/web-development</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/business-website</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/ecommerce-store</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/video-editing</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/saas-software</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/graphic-design</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/mobile-apps</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/redesign-optimization</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/digital-marketing</loc>
+  </url>
+  <url>
+    <loc>https://craftoza-web-dxim.vercel.app/services/cybersecurity</loc>
+  </url>
+</urlset>

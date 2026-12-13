@@ -7,7 +7,7 @@
     },
     {
       "source": "/services/:slug",
-      "destination": "/index.html"
+      "destination": "/services/:slug/index.html"
     }
   ]
 }

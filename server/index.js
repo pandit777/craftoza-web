@@ -250,9 +250,18 @@ async function readJsonBody(request) {
 
 async function serveStatic(pathname, response) {
   const requestedPath = pathname === '/' ? '/index.html' : decodeURIComponent(pathname)
-  const filePath = resolve(distPath, `.${requestedPath}`)
+  let filePath = resolve(distPath, `.${requestedPath}`)
   if (filePath !== distPath && !filePath.startsWith(`${distPath}${sep}`)) {
     throw new HttpError(400, 'Invalid path.')
+  }
+
+  if (existsSync(filePath) && !extname(requestedPath)) {
+    const directoryIndex = resolve(filePath, 'index.html')
+    if (existsSync(directoryIndex)) {
+      filePath = directoryIndex
+    } else {
+      throw new HttpError(404, 'File not found.')
+    }
   }
 
   if (existsSync(filePath)) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { services } from '../server/services.js'
-import { createAnswer, detectConversationLanguage } from './assistant-responses.js'
+import { createAnswer, detectConversationLanguage, isQuoteRelevant } from './assistant-responses.js'
 
 test('detects English, Hindi, and Hinglish from the current message', () => {
   assert.equal(detectConversationLanguage('How much does a website cost?').language, 'en')
@@ -96,4 +96,20 @@ test('respects explicitly rejected services without repeating or recommending th
   )
   assert.match(alternative, /Video Editing/)
   assert.doesNotMatch(alternative, /website/i)
+})
+
+test('explains that more than five website pages need a scoped quote', () => {
+  const english = createAnswer('What would 7 pages cost?', services, 'en')
+  assert.match(english, /₹7,999/)
+  assert.match(english, /up to 5 pages/)
+  assert.match(english, /does not list a fixed per-page rate/)
+  assert.equal(isQuoteRelevant('I need 7 pages', services), true)
+
+  const hinglish = createAnswer('Mujhe 5 se jyada page chahiye, price kya hoga?', services, 'hinglish')
+  assert.match(hinglish, /₹7,999/)
+  assert.match(hinglish, /per-page extra rate fixed nahi hai/)
+
+  const hindi = createAnswer('मुझे 5 से ज्यादा पेज चाहिए, कीमत क्या होगी?', services, 'hi')
+  assert.match(hindi, /₹7,999/)
+  assert.match(hindi, /अतिरिक्त page की fixed कीमत नहीं/)
 })

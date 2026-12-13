@@ -20,6 +20,10 @@ npm start
 
 The Node server serves the built frontend and API on port `3001` by default. Set `PORT` to change the port and `HOST` to change the bind address. Set `CORS_ORIGIN` to the exact frontend origin when the frontend and API are deployed on different domains. For a separately hosted frontend, set `VITE_API_BASE_URL` to the API origin before building it.
 
+## Search indexing and SEO
+
+The production build generates crawlable HTML for the homepage and each service route, plus `robots.txt` and an XML sitemap that includes the Craftoza logo image. Canonical and structured-data URLs currently use `https://craftoza-web-dxim.vercel.app`; update the site URL in `index.html`, `src/App.jsx`, `scripts/generate-seo-pages.js`, `public/robots.txt`, and `public/sitemap.xml` if the production domain changes. After deployment, add the production property to Google Search Console, verify ownership, submit `/sitemap.xml`, and request indexing for the homepage and key service pages. Technical and on-page SEO improve crawlability and relevance, but search ranking and a top position cannot be guaranteed.
+
 ## API
 
 - `GET /api/health` — API readiness
