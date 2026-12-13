@@ -2362,9 +2362,9 @@ button {
 
 .assistant-widget {
   position: fixed;
-  z-index: 30;
+  z-index: 1000;
   right: 22px;
-  bottom: 84px;
+  bottom: 22px;
 }
 
 .assistant-toggle {
@@ -2406,6 +2406,7 @@ button {
   min-height: 320px;
   flex-direction: column;
   overflow: hidden;
+  overscroll-behavior: contain;
   border: 1px solid #293a53;
   border-radius: 16px;
   background: #0e1624;
@@ -2482,6 +2483,8 @@ button {
   flex-direction: column;
   gap: 13px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 16px 13px 12px;
 }
 
@@ -2715,10 +2718,12 @@ button {
 @media (max-width: 800px) {
   .assistant-widget-open {
     position: fixed;
-    inset: 0;
+    z-index: 1000;
+    left: 0;
+    right: 0;
     top: var(--assistant-viewport-top, 0px);
     bottom: auto;
-    width: 100vw;
+    width: auto;
     height: var(--assistant-viewport-height, 100dvh);
     background: #0e1624;
   }
@@ -2931,7 +2936,7 @@ button {
 
   .assistant-widget {
     right: 18px;
-    bottom: 81px;
+    bottom: max(16px, env(safe-area-inset-bottom));
   }
 
   .assistant-widget-open {

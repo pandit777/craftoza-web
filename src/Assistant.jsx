@@ -47,6 +47,10 @@ function isQuoteRelevant(message, services) {
     || includesAny(normalized, ['कितना', 'कितने', 'खर्च', 'कीमत', 'लागत', 'समय', 'कब तक'])
 }
 
+function scrollMessagesToBottom(container, behavior = 'smooth') {
+  if (container) container.scrollTo({ top: container.scrollHeight, behavior })
+}
+
 function matchingService(message, services) {
   const keywords = [
     { terms: ['video', 'reel', 'reels', 'shorts', 'editing', 'edit', 'वीडियो', 'रील', 'एडिटिंग'], slugs: ['video-editing'] },
@@ -150,33 +154,72 @@ export default function Assistant({ services = [], whatsappUrl }) {
   const [quoteFlow, setQuoteFlow] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const widgetRef = useRef(null)
-  const messagesEndRef = useRef(null)
+  const messagesContainerRef = useRef(null)
   const questionInputRef = useRef(null)
 
   useEffect(() => {
-    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    if (isOpen) scrollMessagesToBottom(messagesContainerRef.current)
   }, [isOpen, messages])
 
   useEffect(() => {
+    if (!isOpen) return undefined
+
     const viewport = window.visualViewport
     const updateViewport = () => {
       const height = viewport?.height || window.innerHeight
       const offsetTop = viewport?.offsetTop || 0
       widgetRef.current?.style.setProperty('--assistant-viewport-height', `${height}px`)
       widgetRef.current?.style.setProperty('--assistant-viewport-top', `${offsetTop}px`)
-      if (isOpen && document.activeElement === questionInputRef.current) {
-        messagesEndRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
+    }
+    const resizeViewport = () => {
+      updateViewport()
+      if (document.activeElement === questionInputRef.current) {
+        scrollMessagesToBottom(messagesContainerRef.current)
       }
     }
 
     updateViewport()
-    window.addEventListener('resize', updateViewport)
-    viewport?.addEventListener('resize', updateViewport)
+    window.addEventListener('resize', resizeViewport)
+    viewport?.addEventListener('resize', resizeViewport)
     viewport?.addEventListener('scroll', updateViewport)
     return () => {
-      window.removeEventListener('resize', updateViewport)
-      viewport?.removeEventListener('resize', updateViewport)
+      window.removeEventListener('resize', resizeViewport)
+      viewport?.removeEventListener('resize', resizeViewport)
       viewport?.removeEventListener('scroll', updateViewport)
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen || !window.matchMedia('(max-width: 800px)').matches) return undefined
+
+    const body = document.body
+    const root = document.documentElement
+    const scrollY = window.scrollY
+    const originalBodyStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    }
+    const originalRootOverflow = root.style.overflow
+    const originalRootScrollBehavior = root.style.scrollBehavior
+
+    root.style.overflow = 'hidden'
+    body.style.position = 'fixed'
+    body.style.top = `-${scrollY}px`
+    body.style.left = '0'
+    body.style.right = '0'
+    body.style.width = '100%'
+    body.style.overflow = 'hidden'
+
+    return () => {
+      root.style.overflow = originalRootOverflow
+      Object.assign(body.style, originalBodyStyles)
+      root.style.scrollBehavior = 'auto'
+      window.scrollTo(0, scrollY)
+      root.style.scrollBehavior = originalRootScrollBehavior
     }
   }, [isOpen])
 
@@ -400,7 +443,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
             <div><strong>Craftoza assistant</strong><small>Quick answers about our services</small></div>
             <button type="button" className="assistant-close" aria-label="Close assistant" onClick={closeAssistant}><X size={18} /></button>
           </div>
-          <div className="assistant-messages" aria-live="polite">
+          <div ref={messagesContainerRef} className="assistant-messages" aria-live="polite">
             {messages.map((message, index) => (
               <div className={`assistant-message assistant-message-${message.role}`} key={`${message.role}-${index}`}>
                 {message.role === 'assistant' && <span className="assistant-message-icon"><Bot size={14} /></span>}
@@ -444,7 +487,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
                 </div>
               </div>
             ))}
-            <div ref={messagesEndRef} />
           </div>
           {messages.length === 1 && (
             <div className="assistant-prompts" aria-label="Suggested questions">
