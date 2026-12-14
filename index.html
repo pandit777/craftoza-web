@@ -40,6 +40,16 @@
         }
       }
     </script>
+    <style>
+      html:not(.app-ready) body {
+        margin: 0;
+        background: #090d16;
+      }
+
+      html:not(.app-ready) #root {
+        visibility: hidden;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

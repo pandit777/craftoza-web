@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import {
   ArrowDownRight,
   ArrowRight,
@@ -535,6 +535,10 @@ function App() {
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const serviceSlug = window.location.pathname.match(/^\/services\/([a-z0-9-]+)\/?$/)?.[1] || ''
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('app-ready')
+  }, [])
 
   useEffect(() => {
     updateSeoMetadata(serviceDetails)

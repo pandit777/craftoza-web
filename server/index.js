@@ -274,8 +274,8 @@ async function serveStatic(pathname, response) {
   }
 
   if (extname(requestedPath)) throw new HttpError(404, 'File not found.')
-  const html = await readFile(resolve(distPath, 'index.html'))
-  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+  const html = await readFile(resolve(distPath, '404.html'))
+  response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' })
   response.end(html)
 }
 
@@ -357,7 +357,9 @@ const server = createServer(async (request, response) => {
       return
     }
 
-    if (pathname.startsWith('/api/')) throw new HttpError(404, 'API endpoint not found.')
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      throw new HttpError(404, 'API endpoint not found.')
+    }
     if (request.method === 'GET' && process.env.API_ONLY !== 'true') {
       await serveStatic(pathname, response)
       return
