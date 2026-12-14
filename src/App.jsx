@@ -20,7 +20,6 @@ import {
   Rocket,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Sparkles,
   Store,
   Timer,
@@ -53,11 +52,10 @@ const platforms = [
   { label: 'WordPress', icon: Globe },
   { label: 'Wix', icon: Layers3 },
   { label: 'React & Next.js', icon: Code2 },
-  { label: 'Android & iOS', icon: Smartphone },
   { label: 'Tailwind CSS', icon: Palette },
 ]
 
-const serviceIcons = { Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Smartphone, Store, Zap }
+const serviceIcons = { Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Store, Zap }
 
 const advantages = [
   {
@@ -135,46 +133,45 @@ const projects = [
 
 const plans = [
   {
-    name: 'Starter',
-    detail: 'For businesses ready to look their best online.',
+    name: 'Web Development',
+    detail: 'For businesses ready for a fast, conversion-focused web presence.',
     price: '₹7,999',
-    platform: 'Wix / WordPress',
-    service: 'business-website',
+    platform: 'Websites & E-commerce',
+    service: 'web-development',
     features: [
-      'Up to 5 polished pages',
       'Mobile-friendly design',
-      'Contact form & map',
+      'Shopify or WooCommerce stores',
+      'Responsive redesigns',
       'Basic on-page SEO',
       'Launch guidance',
     ],
   },
   {
-    name: 'Growth E-Commerce',
-    detail: 'For ambitious brands ready to start selling.',
-    price: '₹14,999',
-    platform: 'Shopify',
-    service: 'ecommerce-store',
+    name: 'Cybersecurity',
+    detail: 'For websites and systems that need defensive protection.',
+    price: 'Custom quote',
+    platform: 'Security & Hardening',
+    service: 'cybersecurity',
     popular: true,
     features: [
-      'Custom Shopify storefront',
-      'Up to 25 products added',
-      'Payments & shipping setup',
-      'Conversion-ready product pages',
-      'Mobile-first shopping experience',
+      'Defensive security review',
+      'Vulnerability assessment',
+      'Practical hardening',
+      'Authorized-scope remediation',
     ],
   },
   {
-    name: 'Custom Pro',
-    detail: 'For ideas that need a solution of their own.',
-    price: '₹29,999',
-    platform: 'Web / Android App',
-    service: 'mobile-apps',
+    name: 'Video Editing',
+    detail: 'For scroll-stopping short-form and brand content.',
+    price: '₹999',
+    platform: 'Reels, YouTube & Ads',
+    service: 'video-editing',
     features: [
-      'Tailored product planning',
-      'Custom UI/UX and development',
-      'Responsive web app',
-      'API-ready architecture',
-      'Deployment & launch support',
+      'Reels and YouTube edits',
+      'Captions and motion polish',
+      'Ad-ready exports',
+      'Brand story editing',
+      'One revision included',
     ],
   },
 ]
@@ -245,17 +242,12 @@ function upsertMeta(attribute, key, content) {
 }
 
 function updateSeoMetadata(service) {
-  const isStore = service?.slug === 'ecommerce-store'
   const title = service
-    ? isStore
-      ? 'Build a Digital Store | E-Commerce Services | Craftoza'
-      : `${service.title} Services | Craftoza`
-    : 'Craftoza | Build a Digital Store, Website & Apps'
+    ? `${service.title} Services | Craftoza`
+    : 'Craftoza | Build, Secure & Grow Your Brand'
   const description = service
-    ? isStore
-      ? 'Build a digital store with Shopify or WooCommerce. Get a mobile-first storefront, product setup, and payment and shipping configuration from Craftoza.'
-      : `${service.summary} ${service.startingPrice ? `Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.` : 'Request a tailored quote.'}`
-    : 'Build a digital store with Craftoza: Shopify and WooCommerce e-commerce, business websites, and custom apps. Store packages start at ₹14,999.'
+    ? `${service.summary}${service.startingPrice ? ` Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.` : ' Request a tailored quote.'}`
+    : 'Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content.'
   const canonicalUrl = service
     ? `${publicSiteUrl}/services/${service.slug}`
     : `${publicSiteUrl}/`
@@ -376,7 +368,7 @@ function ServiceDetailPage({ service, selections, onSelectionChange, services })
           <section className="service-detail-hero">
             <div className="service-detail-copy">
               <span className="eyebrow">{service.category}</span>
-              <h1>{service.title}<span className="gradient-text">{service.slug === 'ecommerce-store' ? 'Build a digital store that’s ready to sell.' : 'Built around your goals.'}</span></h1>
+              <h1>{service.title}<span className="gradient-text">Built around your goals.</span></h1>
               <p>{service.description}</p>
               <a className="button button-primary button-large" href={contactUrl}>Discuss your project <ArrowRight size={16} /></a>
             </div>
@@ -687,6 +679,9 @@ function App() {
   }
 
   const activeService = services.find((service) => service.slug === formValues.service)
+  const coreServices = services.filter((service) =>
+    ['web-development', 'cybersecurity', 'video-editing'].includes(service.slug),
+  )
 
   return (
     <>
@@ -718,9 +713,9 @@ function App() {
         <section className="hero-section" id="home">
           <div className="hero-grid page-container">
             <div className="hero-copy">
-              <div className="hero-badge"><span>⚡</span> AI-Accelerated Web &amp; App Development</div>
-              <h1>Build a Digital Store, Website &amp; Mobile Apps — <span className="gradient-text">Built for Your Business.</span></h1>
-              <p className="hero-description">From custom-coded React &amp; Android apps to sleek Shopify, WordPress, and Wix stores—Craftoza turns your business idea into a revenue-generating digital product.</p>
+              <div className="hero-badge"><span>⚡</span> Web, Security &amp; Video</div>
+              <h1>Build, Secure &amp; Grow Your Brand with Craftoza</h1>
+              <p className="hero-description">Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content. Choose a focused service tailored to your goals.</p>
               <div className="hero-actions">
                 <a className="button button-primary button-large" href="#contact">Start Your Project <ArrowRight size={17} /></a>
               </div>
@@ -750,9 +745,9 @@ function App() {
           <div className="page-container">
             <SectionHeading
               eyebrow="WHAT WE DO"
-              title="One creative partner."
-              highlight="Every digital need."
-              description="From your first online store to your next big app idea, we bring the design, technology, and momentum to make it happen."
+              title="Explore Craftoza"
+              highlight="services."
+              description="Choose one of our three focused services."
             />
             {servicesError && <p className="form-error" role="alert">{servicesError}</p>}
             <div className="services-grid">
@@ -914,7 +909,7 @@ function App() {
                   <label>What can we help with?
                     <select name="service" onChange={updateField} required value={formValues.service}>
                       <option disabled value="">Choose a service</option>
-                      {services.map((service) => <option value={service.slug} key={service.slug}>{service.title}</option>)}
+                      {coreServices.map((service) => <option value={service.slug} key={service.slug}>{service.title}</option>)}
                     </select>
                   </label>
                   <label>Approximate budget
@@ -955,7 +950,7 @@ function App() {
               <a className="footer-email" href="mailto:gs8901346287@gmail.com">gs8901346287@gmail.com <ArrowUpRight size={14} /></a>
             </div>
             <div className="footer-links"><strong>EXPLORE</strong>{navLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
-            <div className="footer-links"><strong>WHAT WE BUILD</strong><a href="#services">E-commerce stores</a><a href="#services">Business websites</a><a href="#services">Custom apps</a><a href="#services">Redesign &amp; speed</a><a href="/services/cybersecurity">Cybersecurity</a></div>
+            <div className="footer-links"><strong>OUR SERVICES</strong><a href="/services/web-development">Web Development</a><a href="/services/cybersecurity">Cybersecurity</a><a href="/services/video-editing">Video Editing</a></div>
             <div className="footer-cta"><span className="footer-cta-mark"><Sparkles size={16} /></span><strong>Have a good idea?</strong><p>Let’s give it a great home on the internet.</p><a href="#contact">Start a conversation <ArrowRight size={14} /></a></div>
           </div>
           <div className="footer-bottom"><span>© {new Date().getFullYear()} Craftoza. Made with care.</span><span>Designed for your next big thing <span className="footer-heart">✳</span></span><a href="#home">Back to top ↑</a></div>

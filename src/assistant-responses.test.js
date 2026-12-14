@@ -29,7 +29,7 @@ test('keeps greeting replies short and matches the greeting language', () => {
 test('gives detailed service guidance, current starting prices, and scope terms', () => {
   const answer = createAnswer('website cost', services, 'en')
   assert.match(answer, /₹7,999/)
-  assert.match(answer, /contact form/)
+  assert.match(answer, /Web Development/)
   assert.match(answer, /final quote depends/)
   assert.match(answer, /Get a Free Quote/)
 })
@@ -55,37 +55,41 @@ test('answers identity, developer, company, and capability questions', () => {
   assert.match(createAnswer('आप क्या क्या कर सकते हैं?', services, 'hi'), /मैं Craftoza की सेवाएँ, सूची में दी शुरुआती कीमतें/)
 })
 
-test('recommends e-commerce for online product sales and asks before guessing otherwise', () => {
-  const ecommerce = createAnswer('Mere liye best kya hai? I want to sell products online.', services, 'hinglish')
-  assert.match(ecommerce, /e-commerce store/)
-  assert.match(ecommerce, /₹14,999/)
-  assert.match(ecommerce, /business website/)
-
+test('asks for project details before guessing a web project', () => {
   const unclear = createAnswer('Which service is best for me?', services, 'en')
   assert.match(unclear, /tell me what your business sells or does/)
 })
 
-test('recommends web development first for a new business and an app as a later step', () => {
+test('explains that software development is not currently available', () => {
+  const english = createAnswer('Does Craftoza do software development work?', services, 'en')
+  assert.match(english, /not available as a current Craftoza feature/)
+  assert.match(english, /introduced in the future/)
+  assert.doesNotMatch(english, /\bSaaS\b/)
+
+  const hinglish = createAnswer('Kya company software ka kam karti hai?', services, 'hinglish')
+  assert.match(hinglish, /abhi Craftoza ki available feature nahi hai/)
+  assert.match(hinglish, /Future mein/)
+
+  const hindi = createAnswer('क्या कंपनी सॉफ्टवेयर का काम करती है?', services, 'hi')
+  assert.match(hindi, /फिलहाल/)
+  assert.match(hindi, /भविष्य/)
+})
+
+test('recommends web development for a new business', () => {
   const hinglish = createAnswer(
     'M ek business start karna chahta hu, sabse pehle kis par kaam karu?',
     services,
     'hinglish',
   )
   assert.match(hinglish, /Web Development se shuruaat/)
-  assert.match(hinglish, /mobile app ki taraf expand/)
+  assert.doesNotMatch(hinglish, /later step|expanded/i)
   assert.match(hinglish, /₹7,999/)
-  assert.match(hinglish, /₹14,999/)
 
   const hindi = createAnswer('मैं नया बिजनेस शुरू करना चाहता हूँ, सबसे पहले क्या करूँ?', services, 'hi')
   assert.match(hindi, /मेरी पहली सलाह Web Development/)
-  assert.match(hindi, /mobile app की ओर बढ़ सकते हैं/)
 })
 
 test('respects explicitly rejected services without repeating or recommending them', () => {
-  const hinglish = createAnswer('Mujhe SaaS software nahi chahiye', services, 'hinglish')
-  assert.doesNotMatch(hinglish, /SaaS|software/i)
-  assert.match(hinglish, /us option ko hata dunga/)
-
   const hindi = createAnswer('मुझे वेबसाइट नहीं चाहिए', services, 'hi')
   assert.doesNotMatch(hindi, /वेबसाइट/)
 

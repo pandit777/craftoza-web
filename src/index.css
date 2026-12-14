@@ -1027,8 +1027,8 @@ button {
 
 .selection-fields {
   display: grid;
-  gap: 22px;
-  margin-top: 35px;
+  gap: 12px;
+  margin-top: 16px;
 }
 
 .selection-group {
@@ -1042,7 +1042,7 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   color: #e2eaf5;
   font-size: 13px;
   font-weight: 650;
@@ -1053,46 +1053,49 @@ button {
   border-radius: 99px;
   padding: 3px 7px;
   color: #91c7ff;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 600;
 }
 
 .selection-group > p {
-  margin: 0 0 11px;
+  margin: 0 0 7px;
   color: #8e9db2;
   font-size: 10px;
   line-height: 1.6;
 }
 
 .selection-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .selection-option {
-  display: flex;
-  min-height: 48px;
-  align-items: flex-start;
-  gap: 9px;
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 0;
   border: 1px solid #26354a;
-  border-radius: 8px;
-  padding: 11px;
+  border-radius: 999px;
+  padding: 7px 12px;
   color: #bfccdc;
   background: rgba(13, 21, 33, 0.72);
   cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
 }
 
 .selection-option:has(input:checked) {
   border-color: rgba(72, 151, 238, 0.7);
   background: rgba(37, 99, 235, 0.1);
+  color: #d8e9fb;
 }
 
 .selection-option input {
-  flex: 0 0 auto;
-  margin: 3px 0 0;
-  accent-color: #3b91ef;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
 }
 
 .selection-option > span {
@@ -1102,15 +1105,13 @@ button {
 
 .selection-option strong {
   color: #cbd7e7;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.25;
 }
 
 .selection-option small {
-  color: #8493a8;
-  font-size: 9px;
-  line-height: 1.5;
+  display: none;
 }
 
 .service-feature-grid {
@@ -1971,6 +1972,8 @@ button {
   grid-template-columns: 0.8fr 1.2fr;
   align-items: start;
   gap: 76px;
+  max-width: 980px;
+  margin: 0 auto;
 }
 
 .contact-copy {
@@ -2056,9 +2059,11 @@ button {
 }
 
 .contact-form-card {
+  width: 100%;
+  max-width: 560px;
   border: 1px solid #253247;
   border-radius: 14px;
-  padding: 25px;
+  padding: 20px;
   background: linear-gradient(150deg, rgba(19, 29, 46, 0.96), rgba(14, 21, 33, 0.96));
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
 }
@@ -2067,7 +2072,7 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 23px;
+  margin-bottom: 16px;
 }
 
 .form-heading-icon {
@@ -2101,7 +2106,7 @@ button {
 }
 
 .lead-form {
-  gap: 14px;
+  gap: 12px;
 }
 
 .form-row {
@@ -2113,7 +2118,7 @@ button {
 .lead-form label {
   gap: 7px;
   color: #c5cfdd;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -2121,14 +2126,14 @@ button {
 .lead-form select,
 .lead-form textarea {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid #2a384e;
   border-radius: 7px;
   outline: none;
   padding: 0 11px;
   color: #e0e8f4;
   background: #0c1421;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -2154,7 +2159,7 @@ button {
 }
 
 .lead-form textarea {
-  min-height: 96px;
+  min-height: 72px;
   resize: vertical;
   padding: 11px;
   line-height: 1.6;
@@ -2162,9 +2167,11 @@ button {
 
 .form-submit {
   width: 100%;
-  min-height: 46px;
+  min-height: 42px;
   margin-top: 2px;
-  font-size: 11px;
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .form-submit:disabled,
@@ -3034,7 +3041,16 @@ button {
   }
 
   .selection-options {
-    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .selection-option {
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+
+  .selection-option strong {
+    font-size: 11px;
   }
 
   .service-feature-grid,

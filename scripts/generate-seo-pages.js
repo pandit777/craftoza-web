@@ -57,8 +57,6 @@ function applyPageMetadata(template, { title, description, url, structuredData, 
 }
 
 function renderHomeContent() {
-  const store = services.find((service) => service.slug === 'ecommerce-store')
-  const storePackage = store.packages.find((item) => typeof item.price === 'number')
   const serviceLinks = services.map((service) => (
     `<li><a href="/services/${escapeHtml(service.slug)}">${escapeHtml(service.title)}</a> — ${escapeHtml(service.summary)}</li>`
   )).join('')
@@ -66,14 +64,9 @@ function renderHomeContent() {
   return `<main>
     <section>
       <img src="/logo.png" alt="Craftoza logo, AI-powered web agency" width="180" height="78" />
-      <h1>Build a Digital Store, Website &amp; Apps with Craftoza</h1>
-      <p>Craftoza helps businesses plan and build e-commerce stores, business websites, web apps, and mobile apps. Choose a service around your products, customers, and goals.</p>
-      <p><a href="/services/ecommerce-store">Explore digital store development</a> or <a href="/#contact">request a project quote</a>.</p>
-    </section>
-    <section>
-      <h2>Build a Digital Store with Shopify or WooCommerce</h2>
-      <p>Launch a mobile-first online store with product pages, payment and shipping setup, and a platform suited to your requirements. The listed ${escapeHtml(storePackage.name)} package starts at ₹${storePackage.price.toLocaleString('en-IN')} and includes up to 25 products on Shopify. Larger catalogs and custom integrations are scoped separately.</p>
-      <p><a href="/services/ecommerce-store">See e-commerce store features and pricing</a>.</p>
+      <h1>Build, Secure &amp; Grow Your Brand with Craftoza</h1>
+      <p>Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content. Choose a focused service tailored to your goals.</p>
+      <p><a href="/#services">Explore our services</a> or <a href="/#contact">request a project quote</a>.</p>
     </section>
     <section>
       <h2>Explore Craftoza services</h2>
@@ -84,16 +77,12 @@ function renderHomeContent() {
 
 function renderServiceContent(service) {
   const canonicalUrl = `${siteUrl}/services/${service.slug}`
-  const title = service.slug === 'ecommerce-store'
-    ? 'Build a Digital Store | E-Commerce Services | Craftoza'
-    : `${service.title} Services | Craftoza`
-  const heading = service.slug === 'ecommerce-store' ? 'Build a Digital Store with Craftoza' : service.title
+  const title = `${service.title} Services | Craftoza`
+  const heading = service.title
   const startingPrice = service.startingPrice === null
     ? 'Quote based on project scope'
     : `Starting at ₹${service.startingPrice.toLocaleString('en-IN')} per ${service.priceUnit}`
-  const description = service.slug === 'ecommerce-store'
-    ? 'Build a digital store with Shopify or WooCommerce. Get a mobile-first storefront, product setup, and payment and shipping configuration from Craftoza.'
-    : `${service.summary} ${service.startingPrice === null ? 'Request a tailored quote.' : `Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.`}`.slice(0, 160)
+  const description = `${service.summary} ${service.startingPrice === null ? 'Request a tailored quote.' : `Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.`}`.slice(0, 160)
   const packages = service.packages.map((item) => (
     `<li><strong>${escapeHtml(item.name)}</strong>: ${item.price === null ? 'Quote based on scope' : `₹${item.price.toLocaleString('en-IN')}`} — ${escapeHtml(item.detail)}</li>`
   )).join('')
@@ -146,8 +135,8 @@ function renderServiceContent(service) {
 
 const template = await readFile(resolve(distPath, 'index.html'), 'utf8')
 const homePage = applyPageMetadata(template, {
-  title: 'Craftoza | Build a Digital Store, Website & Apps',
-  description: 'Build a digital store with Craftoza: Shopify and WooCommerce e-commerce, business websites, and custom apps. Store packages start at ₹14,999.',
+  title: 'Craftoza | Build, Secure & Grow Your Brand',
+  description: 'Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content.',
   url: `${siteUrl}/`,
   structuredData: {
     '@context': 'https://schema.org',

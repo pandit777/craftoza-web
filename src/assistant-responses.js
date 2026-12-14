@@ -95,14 +95,9 @@ export function detectConversationLanguage(message, preference = null) {
 
 const serviceKeywords = [
   { terms: ['video', 'reel', 'reels', 'shorts', 'editing', 'edit', 'वीडियो', 'रील', 'एडिटिंग'], slugs: ['video-editing'] },
-  { terms: ['saas', 'software', 'crm', 'erp', 'mvp', 'सॉफ्टवेयर', 'सास'], slugs: ['saas-software'] },
-  { terms: ['ecommerce', 'e commerce', 'online store', 'shopify', 'woocommerce', 'ऑनलाइन स्टोर', 'ई-कॉमर्स'], slugs: ['ecommerce-store'] },
-  { terms: ['mobile app', 'android app', 'ios app', 'iphone app', 'मोबाइल ऐप', 'मोबाइल एप'], slugs: ['mobile-apps'] },
-  { terms: ['website', 'web site', 'web development', 'custom web', 'web app', 'वेबसाइट', 'वेब साइट'], slugs: ['business-website', 'web-development'] },
-  { terms: ['graphic', 'logo', 'design', 'creative', 'ग्राफिक', 'लोगो', 'डिजाइन'], slugs: ['graphic-design'] },
-  { terms: ['marketing', 'seo', 'social media', 'paid ads', 'advertising', 'मार्केटिंग'], slugs: ['digital-marketing'] },
+  { terms: ['ecommerce', 'e commerce', 'online store', 'shopify', 'woocommerce', 'ऑनलाइन स्टोर', 'ई-कॉमर्स'], slugs: ['web-development'] },
+  { terms: ['website', 'web site', 'web development', 'custom web', 'वेबसाइट', 'वेब साइट'], slugs: ['web-development'] },
   { terms: ['cybersecurity', 'security', 'secure', 'hacking', 'साइबर सिक्योरिटी', 'सुरक्षा'], slugs: ['cybersecurity'] },
-  { terms: ['redesign', 'speed', 'optimization', 'optimisation', 'रीडिजाइन'], slugs: ['redesign-optimization'] },
 ]
 
 function isNegatedServiceMention(message, term) {
@@ -146,50 +141,15 @@ const guidance = {
     hi: 'आप केवल frontend pages बनवा सकते हैं, मौजूदा frontend को backend और database से जुड़वा सकते हैं, या पूरा full-stack web app बनवा सकते हैं। काम में responsive UI/UX, SEO की बुनियाद, testing और launch support शामिल हो सकते हैं।',
     hinglish: 'Aap frontend-only build, existing frontend ke liye backend + database integration, ya complete full-stack web app choose kar sakte hain. Scope mein responsive UI/UX, SEO-ready setup, testing aur launch support include ho sakta hai.',
   },
-  'business-website': {
-    en: 'The starter scope is up to 5 polished, mobile-friendly pages with a contact form, map, and basic on-page SEO. WordPress, Wix, or a custom build can be considered based on your needs.',
-    hi: 'शुरुआती website में 5 तक polished, mobile-friendly pages, contact form, map और basic on-page SEO शामिल हैं। ज़रूरत के अनुसार WordPress, Wix या custom build पर काम हो सकता है।',
-    hinglish: 'Starter scope mein 5 tak polished, mobile-friendly pages, contact form, map aur basic on-page SEO shamil hain. Requirement ke hisaab se WordPress, Wix ya custom build choose kar sakte hain.',
-  },
   'video-editing': {
     en: 'We edit Reels/Shorts, long-form videos, ads, tutorials, and brand or event videos. Depending on the brief, the edit can include captions, motion titles, sound polish, color correction, and platform-ready versions; one revision is included in the listed single-video feature.',
     hi: 'हम Reels/Shorts, लंबे videos, ads, tutorials और brand/event videos edit करते हैं। Brief के अनुसार captions, motion titles, sound polish, color correction और अलग-अलग platforms के versions शामिल किए जा सकते हैं। सूची में दी single-video service में एक revision शामिल है।',
     hinglish: 'Hum Reels/Shorts, long-form videos, ads, tutorials aur brand/event videos edit karte hain. Brief ke according captions, motion titles, sound polish, color correction aur platform-ready versions add ho sakte hain. Listed single-video service mein one revision included hai.',
   },
-  'saas-software': {
-    en: 'We help scope an MVP, design the product experience, and build core features such as accounts and roles, subscriptions, payments, dashboards, admin tools, integrations, or notifications. The final feature list is agreed before a quote.',
-    hi: 'हम MVP का scope तय करने, product design बनाने और accounts/roles, subscriptions, payments, dashboards, admin tools, integrations या notifications जैसे मुख्य features develop करने में मदद करते हैं। Quote से पहले features की अंतिम सूची तय होती है।',
-    hinglish: 'Hum MVP scope, product UX aur accounts/roles, subscriptions, payments, dashboards, admin tools, integrations ya notifications jaise core features par kaam karte hain. Quote se pehle exact feature list finalize hoti hai.',
-  },
-  'ecommerce-store': {
-    en: 'The listed growth store covers Shopify with up to 25 products. The service features also include a mobile-first storefront and payment/shipping setup; larger catalogs or custom requirements need a tailored scope.',
-    hi: 'सूची में दिए growth store में Shopify पर 25 तक products शामिल हैं। इसमें mobile-first storefront और payment/shipping setup भी शामिल हैं। बड़े catalog या custom requirements के लिए अलग scope और quote तय होगा।',
-    hinglish: 'Listed growth store mein Shopify par up to 25 products shamil hain. Mobile-first storefront aur payment/shipping setup bhi features mein hain; larger catalog ya custom requirements ka scope alag quote hoga.',
-  },
-  'mobile-apps': {
-    en: 'We can scope a custom web app, Android app, iOS app, or cross-platform product. Planning, UI/UX, API-ready architecture, and deployment support can be part of the build; platforms and features affect the estimate.',
-    hi: 'हम custom web app, Android app, iOS app या cross-platform product बना सकते हैं। Build में planning, UI/UX, API-ready architecture और deployment support शामिल हो सकता है। Platform और features के अनुसार अनुमान बदलता है।',
-    hinglish: 'Custom web app, Android, iOS ya cross-platform product scope kiya ja sakta hai. Planning, UI/UX, API-ready architecture aur deployment support include ho sakte hain; platforms aur features estimate ko affect karte hain.',
-  },
-  'graphic-design': {
-    en: 'Design work includes logos/brand identity, social templates, campaign creatives, presentations, and print assets. The listed single-graphic feature includes one revision; a larger pack is scoped to the number and type of assets.',
-    hi: 'Design में logo/brand identity, social templates, campaign creatives, presentations और print assets शामिल हैं। सूची में दिए single graphic में एक revision शामिल है; बड़े pack का scope assets की संख्या और प्रकार के अनुसार तय होता है।',
-    hinglish: 'Logo/brand identity, social templates, campaign creatives, presentations aur print assets ban sakte hain. Listed single graphic mein one revision included hai; larger pack ka scope assets ke count aur type par depend karega.',
-  },
-  'digital-marketing': {
-    en: 'A plan can cover SEO, social media, paid campaigns, content, or email marketing, with channel planning and performance reporting. Pricing depends on selected channels and monthly goals; results such as rankings or sales are not guaranteed.',
-    hi: 'Plan में SEO, social media, paid campaigns, content या email marketing के साथ channel planning और performance reporting शामिल हो सकती है। कीमत चुने गए channels और monthly goals पर निर्भर है; ranking या sales जैसे results की guarantee नहीं दी जा सकती।',
-    hinglish: 'Plan mein SEO, social media, paid campaigns, content ya email marketing ke saath channel planning aur performance reports aa sakte hain. Pricing selected channels aur monthly goals par depend karti hai; rankings ya sales guarantee nahi hoti.',
-  },
   'cybersecurity': {
     en: 'This is defensive work for systems you own or are authorized to manage: a scoped review, safer configuration, access-control and dependency guidance, and backup/recovery planning. Permission and exact boundaries must be confirmed before work begins.',
     hi: 'यह सेवा केवल आपके स्वामित्व वाले या आपके द्वारा प्रबंधित करने के लिए अधिकृत systems पर defensive security के लिए है: तय दायरे में समीक्षा, सुरक्षित configuration, access-control/dependency संबंधी मार्गदर्शन और backup/recovery की योजना। काम शुरू होने से पहले अनुमति और सीमाएँ पक्की की जाती हैं।',
     hinglish: 'Yeh sirf aapke own ya authorized systems ke liye defensive review hai—secure configuration, access-control/dependency guidance aur backup/recovery planning ke saath. Kaam se pehle permission aur exact scope confirm karna zaroori hai.',
-  },
-  'redesign-optimization': {
-    en: 'We can review the existing user journey and work on a visual refresh, mobile experience, page speed, conversions, or SEO foundations. The estimate depends on the current site and the specific improvements selected.',
-    hi: 'हम मौजूदा website का user journey देखकर visual refresh, mobile experience, page speed, conversions या SEO की बुनियाद पर काम कर सकते हैं। अनुमान मौजूदा site और चुने गए सुधारों पर निर्भर है।',
-    hinglish: 'Existing website review ke baad visual refresh, mobile experience, page speed, conversions ya SEO foundations par kaam ho sakta hai. Estimate current site aur selected improvements ke scope par depend karega.',
   },
 }
 
@@ -199,13 +159,13 @@ const copy = {
     answerOpeners: ['Here is the practical answer:', 'A quick breakdown:'],
     identity: 'I am Craftoza AI, Craftoza’s built-in automated service assistant. I use Craftoza’s service catalog and FAQs to answer questions and help you start a quote; I am not a human project manager.',
     creator: 'This assistant is part of the Craftoza website and is set up to answer from Craftoza’s service information. I do not have a verified individual developer or founder name to share.',
-    company: 'Craftoza is a digital services studio offering website and web-app development, e-commerce stores, custom software and apps, video editing, graphic design, digital marketing, redesign/performance work, and defensive cybersecurity.',
+    company: 'Craftoza is a digital services studio focused on Web Development, Cybersecurity, and Video Editing.',
     capabilities: 'I can explain Craftoza’s services, listed starting prices, scope, process, payment terms, and indicative timelines; help compare services; and collect the details needed for a quote. A team member confirms custom pricing and schedule after reviewing your requirements.',
     recommendIntro: 'Based on what you have shared, this is the closest fit:',
-    recommendAsk: 'To recommend accurately, tell me what your business sells or does, who your customers are, whether you need online payments, bookings, accounts, or other custom features, and your approximate budget. For example: selling products online points to an e-commerce store; presenting services and collecting enquiries usually fits a business website; complex user workflows may need a web app or SaaS product.',
+    recommendAsk: 'To recommend accurately, tell me what your business sells or does, whether you need a website or e-commerce store, security hardening or a vulnerability assessment, or video content for Reels, YouTube, ads, or your brand story, plus your approximate budget.',
     preferenceNoted: 'Understood—I’ll leave that option out and won’t recommend it. Tell me what you are trying to build or which kind of help you need, and I’ll focus on other relevant options.',
     ecommerceRecommendation: 'If you plan to sell products online, an e-commerce store is a closer fit than a regular business website. The listed starting scope is ₹14,999 for a Shopify store with up to 25 products, a mobile-first storefront, and payment/shipping setup. A larger catalog or custom checkout/inventory integrations can change the scope and quote. Shopify vs WooCommerce/custom should depend on your catalog, integrations, ongoing platform costs, and how you want to manage the store. If you only need to present your services and collect enquiries, a business website may be the better fit (starter: ₹7,999 for up to 5 pages). How many products do you plan to sell?',
-    newBusinessPlan: 'If you are starting a business, my recommendation is to begin with Web Development: first launch a responsive business website or a focused web app to explain your offer and let customers enquire, book, or order. A starter business website is listed from ₹7,999 for up to 5 pages. If you will sell products online, choose the E-Commerce Store path instead (listed from ₹14,999 for a Shopify store with up to 25 products). Once you have regular customers and a clear need for mobile-specific features, you can expand to a mobile app. Share what your business will offer and whether you need enquiries, bookings, or online orders, and I can help scope the right first build.',
+    newBusinessPlan: 'If you are starting a business, begin with Web Development: launch a responsive business website or an e-commerce store on Shopify or WooCommerce. Starting scope for a business website is from ₹7,999. Share what your business offers and whether you need enquiries, bookings, online sales, or stronger security, and I can help scope the right service.',
     languageChanged: 'Sure — I will continue in English for this conversation. What would you like help with?',
     openers: ['Here is a useful overview:', 'Here is how this service works:'],
     starting: 'Starting price',
@@ -215,11 +175,12 @@ const copy = {
     process: 'Our process is: understand your goals and requirements → agree the scope and quote → collect the 50% advance → design/build → review and test → complete payment and hand over. Timeline and revision terms are confirmed in the project scope.',
     platform: 'Yes. Shopify, Wix, WordPress/WooCommerce, or a custom build may fit, depending on the project. We recommend a platform after checking your products/content, required features, integrations, budget, and who will maintain it.',
     extraPagePrice: 'The listed starter business website is ₹7,999 for up to 5 pages. More than 5 pages are outside that starter scope, and the catalog does not list a fixed per-page rate. The quote depends on the total page count, whether pages need unique layouts, and any added content or features such as forms and integrations. Tell us how many pages you need and which ones are unique, and the team can prepare an exact quote.',
-    time: 'A simple website may take about 5–10 days. Custom software and apps take longer depending on features, integrations, content readiness, feedback, and approvals. Video turnaround depends on footage length and edit requirements. We confirm a realistic schedule after reviewing the scope; these are estimates, not a guaranteed deadline.',
+    time: 'A simple website may take about 5–10 days. Video turnaround depends on footage length and edit requirements. Cybersecurity timelines depend on the systems and authorized scope. We confirm a realistic schedule after reviewing the scope; these are estimates, not a guaranteed deadline.',
+    softwareAvailability: 'Custom software development is not available as a current Craftoza feature. Craftoza currently focuses on Web Development, Cybersecurity, and Video Editing. Software development may be introduced in the future, subject to team capacity and scope.',
     revision: 'One revision is listed for the single video and single graphic offerings. For other services, the number of review rounds and what counts as a revision should be agreed in the quote before work begins.',
     hosting: 'Domain, hosting, paid platform plans, third-party subscriptions, ad spend, and paid licenses are not specified as included in every package. Please ask us to list any such costs explicitly in your quote before approving it.',
     generic: 'I can help with Craftoza services, starting prices, scope, timelines, payment terms, and the project process. Tell me what you are planning to build and any key features or deadline.',
-    serviceList: 'Craftoza offers websites and web apps, e-commerce stores, SaaS software, mobile apps, video editing, graphic design, digital marketing, redesign/performance work, and defensive cybersecurity. Tell me which one you are exploring and I can explain its scope and starting price.',
+    serviceList: 'Craftoza offers three focused services: Web Development, Cybersecurity, and Video Editing. Tell me which one you are exploring and I can explain its scope and starting price.',
     priceIntro: 'Current listed starting prices',
     unpriced: 'Digital marketing, redesign, and cybersecurity are quoted after the scope is reviewed.',
     securityNote: 'Cybersecurity work is limited to systems you own or are authorized to manage.',
@@ -230,13 +191,13 @@ const copy = {
     answerOpeners: ['इसका सीधा जवाब:', 'संक्षेप में जानकारी:'],
     identity: 'मैं Craftoza AI हूँ—Craftoza की website पर मौजूद automated service assistant। मैं Craftoza की service list और FAQ के आधार पर जवाब देता हूँ और quote शुरू करने में मदद कर सकता हूँ; मैं इंसान या project manager नहीं हूँ।',
     creator: 'यह assistant Craftoza की website का हिस्सा है और Craftoza की सेवाओं की जानकारी के आधार पर जवाब देता है। किसी व्यक्ति विशेष developer या founder का verified नाम यहाँ उपलब्ध नहीं है।',
-    company: 'Craftoza एक digital services studio है। यहाँ website और web-app development, e-commerce stores, custom software और apps, video editing, graphic design, digital marketing, redesign/performance और defensive cybersecurity सेवाएँ मिलती हैं।',
+    company: 'Craftoza एक digital services studio है जो Web Development, Cybersecurity और Video Editing पर focus करता है।',
     capabilities: 'मैं Craftoza की सेवाएँ, सूची में दी शुरुआती कीमतें, scope, काम करने का तरीका, भुगतान की शर्तें और अनुमानित समय बता सकता हूँ; सेवाओं की तुलना और quote के लिए ज़रूरी जानकारी जुटाने में मदद कर सकता हूँ। आपकी requirements देखने के बाद team custom कीमत और schedule की पुष्टि करेगी।',
     recommendIntro: 'आपकी बताई जानकारी के आधार पर यह सेवा सबसे उपयुक्त लगती है:',
-    recommendAsk: 'सही सुझाव देने के लिए बताइए कि आपका business क्या बेचता या करता है, आपके ग्राहक कौन हैं, और क्या online payment, booking, user accounts या custom features चाहिए। अनुमानित budget भी बताएँ। उदाहरण: online products बेचने के लिए e-commerce store, services दिखाकर enquiries लेने के लिए business website, और complex user workflows के लिए web app या SaaS product सही हो सकता है।',
+    recommendAsk: 'सही सुझाव देने के लिए बताइए आपको website या e-commerce store चाहिए, security review/hardening चाहिए, या Reels, YouTube, ads या brand story के लिए video editing चाहिए। अनुमानित budget भी बताएँ।',
     preferenceNoted: 'समझ गया—मैं उस विकल्प को छोड़ दूँगा और आगे उसका सुझाव नहीं दूँगा। बताइए आप किस तरह का काम करना चाहते हैं; मैं बाकी उपयुक्त विकल्पों पर ध्यान दूँगा।',
     ecommerceRecommendation: 'अगर आप products online बेचना चाहते हैं, तो सामान्य business website की जगह e-commerce store ज़्यादा उपयुक्त है। सूची में शुरुआती scope ₹14,999 है: Shopify store में 25 तक products, mobile-first storefront और payment/shipping setup। बड़ा catalog या custom checkout/inventory integration होने पर scope और quote बदल सकता है। Shopify, WooCommerce या custom store का चुनाव catalog, integrations, आगे के platform खर्च और आप store कैसे manage करना चाहते हैं—इन बातों पर निर्भर करेगा। अगर सिर्फ services दिखानी और enquiries लेनी हैं, तो business website बेहतर हो सकती है (शुरुआती package: ₹7,999 में 5 तक pages)। आप लगभग कितने products बेचेंगे?',
-    newBusinessPlan: 'अगर आप नया business शुरू कर रहे हैं, तो मेरी पहली सलाह Web Development से शुरुआत करने की है। पहले एक responsive business website या ज़रूरत के अनुसार छोटा web app बनवाएँ, जहाँ ग्राहक आपकी सेवा समझ सकें और enquiry, booking या order कर सकें। शुरुआती business website की सूचीबद्ध कीमत ₹7,999 से है और इसमें 5 तक pages हैं। अगर आप products online बेचेंगे, तो E-Commerce Store विकल्प बेहतर रहेगा (₹14,999 से; Shopify पर 25 तक products)। जब नियमित ग्राहक हों और mobile-specific features की स्पष्ट ज़रूरत हो, तब mobile app की ओर बढ़ सकते हैं। बताइए आपका business क्या offer करेगा और आपको enquiries, bookings या online orders में से क्या चाहिए—मैं उसी अनुसार शुरुआती scope सुझाऊँगा।',
+    newBusinessPlan: 'अगर आप नया business शुरू कर रहे हैं, तो मेरी पहली सलाह Web Development से शुरुआत है। Shopify या WooCommerce पर responsive business website या e-commerce store बनवाएँ। business website की शुरुआती कीमत ₹7,999 से है। बताइए आपको enquiries, bookings, online sales या security में से क्या चाहिए।',
     languageChanged: 'बिल्कुल — इस बातचीत में मैं हिंदी में ही जवाब दूँगा। बताइए, आपको किस चीज़ में मदद चाहिए?',
     openers: ['इस सेवा की जानकारी:', 'यह सेवा इस तरह काम करती है:'],
     starting: 'शुरुआती कीमत',
@@ -246,11 +207,12 @@ const copy = {
     process: 'काम के चरण: आपके लक्ष्य और ज़रूरतें समझना → काम का दायरा और quote तय करना → 50% अग्रिम → design/development → समीक्षा और testing → बाकी भुगतान और handover। समय-सीमा और revisions की शर्तें project scope में तय होंगी।',
     platform: 'हाँ। काम के अनुसार Shopify, Wix, WordPress/WooCommerce या custom build सही हो सकता है। सुझाव देने से पहले हम आपके products/content, ज़रूरी features, integrations, budget और आगे maintenance कौन करेगा—यह समझेंगे।',
     extraPagePrice: 'सूचीबद्ध starter business website ₹7,999 से शुरू होती है और इसमें 5 तक pages हैं। 5 से अधिक pages इस starter scope से बाहर हैं; catalog में हर अतिरिक्त page की fixed कीमत नहीं दी गई है। कुल pages, अलग-अलग layouts, content और forms/integrations जैसे features के अनुसार quote तय होगा। कितने pages चाहिए और उनमें से कितने अलग design वाले होंगे, यह बताएँ—team exact quote देगी।',
-    time: 'एक साधारण website में लगभग 5–10 दिन लग सकते हैं। Custom software और apps में features, integrations, content तैयार होने, feedback और approvals के अनुसार अधिक समय लग सकता है। Video delivery footage की लंबाई और editing पर निर्भर है। Scope देखकर वास्तविक समय बताया जाएगा; यह अनुमान है, पक्की deadline नहीं।',
+    time: 'एक साधारण website में लगभग 5–10 दिन लग सकते हैं। Video delivery footage की लंबाई और editing की ज़रूरतों पर निर्भर है। Cybersecurity का समय systems और authorized scope पर निर्भर करता है। Scope देखकर realistic schedule बताया जाएगा; यह अनुमान है, guaranteed deadline नहीं।',
+    softwareAvailability: 'Custom software development फिलहाल Craftoza की उपलब्ध feature नहीं है। कंपनी अभी Web Development, Cybersecurity और Video Editing पर focused है। भविष्य में team capacity और scope के अनुसार software development service शुरू की जा सकती है।',
     revision: 'Single video और single graphic सेवाओं में एक revision शामिल है। दूसरी सेवाओं के लिए review rounds और revision में क्या शामिल होगा, यह काम शुरू होने से पहले quote में तय कर लें।',
     hosting: 'हर package में domain, hosting, paid platform plans, third-party subscriptions, ad spend या paid licenses शामिल हैं या नहीं—यह पहले से तय नहीं है। Quote मंज़ूर करने से पहले इन संभावित खर्चों की स्पष्ट जानकारी लें।',
     generic: 'मैं Craftoza की सेवाओं, शुरुआती कीमत, काम के दायरे, समय, भुगतान की शर्तों और काम करने के तरीके के बारे में बता सकता हूँ। आप क्या बनवाना चाहते हैं और उसमें कौन-से ज़रूरी features या deadline हैं?',
-    serviceList: 'Craftoza website और web apps, online stores, SaaS software, mobile apps, video editing, graphic design, digital marketing, redesign/performance और defensive cybersecurity सेवाएँ देता है। आप किस सेवा के बारे में जानना चाहते हैं? मैं उसका scope और शुरुआती कीमत बता सकता हूँ।',
+    serviceList: 'Craftoza तीन सेवाएँ देता है: Web Development, Cybersecurity और Video Editing। आप किस सेवा के बारे में जानना चाहते हैं? मैं उसका scope और शुरुआती कीमत बता सकता हूँ।',
     priceIntro: 'मौजूदा सूची में शुरुआती कीमतें',
     unpriced: 'Digital marketing, redesign और cybersecurity की कीमत काम का दायरा देखने के बाद तय होती है।',
     securityNote: 'Cybersecurity का काम केवल आपके अपने या आपके द्वारा अधिकृत systems तक सीमित है।',
@@ -261,13 +223,13 @@ const copy = {
     answerOpeners: ['Iska practical jawab:', 'Short breakdown:'],
     identity: 'Main Craftoza AI hoon—Craftoza website ka built-in automated service assistant. Main Craftoza ke service catalog aur FAQs se jawab deta hoon aur quote start karne mein help kar sakta hoon; main human project manager nahi hoon.',
     creator: 'Yeh assistant Craftoza website ka part hai aur Craftoza ki service information ke basis par answer karta hai. Kisi individual developer ya founder ka verified naam yahan available nahi hai.',
-    company: 'Craftoza ek digital services studio hai. Yahan website/web-app development, e-commerce stores, custom software aur apps, video editing, graphic design, digital marketing, redesign/performance aur defensive cybersecurity services milti hain.',
+    company: 'Craftoza ek digital services studio hai jo Web Development, Cybersecurity aur Video Editing par focused hai.',
     capabilities: 'Main services, listed starting prices, scope, process, payment terms aur indicative timelines explain kar sakta hoon; services compare karne aur quote ke liye details collect karne mein help karunga. Custom price aur schedule requirements review ke baad team confirm karegi.',
     recommendIntro: 'Aapki details ke hisaab se yeh service sabse suitable lagti hai:',
-    recommendAsk: 'Accurate suggestion ke liye batayein business kya sell ya offer karta hai, customers kaun hain, aur online payment, booking, user accounts ya custom features chahiye ya nahi. Approx budget bhi share karein. Example: products online sell karne ke liye e-commerce store, services dikhakar enquiries lene ke liye business website, aur complex user workflows ke liye web app ya SaaS product fit hota hai.',
+    recommendAsk: 'Accurate suggestion ke liye batayein aapko website ya e-commerce store chahiye, security review/hardening chahiye, ya Reels, YouTube, ads ya brand story ke liye video editing chahiye. Approx budget bhi share karein.',
     preferenceNoted: 'Samajh gaya—main us option ko hata dunga aur aage uski recommendation nahi dunga. Batayein aapko kis tarah ka kaam karwana hai; main baaki relevant options par focus karunga.',
     ecommerceRecommendation: 'Agar aap products online sell karna chahte hain, toh normal business website se e-commerce store better fit hai. Listed starting scope ₹14,999 hai: Shopify store mein up to 25 products, mobile-first storefront aur payment/shipping setup. Larger catalog ya custom checkout/inventory integrations se scope aur quote change ho sakta hai. Shopify, WooCommerce ya custom store ka choice catalog, integrations, ongoing platform costs aur aap store kaise manage karenge us par depend karega. Sirf services dikhani aur enquiries leni hain toh business website better ho sakti hai (starter: ₹7,999, up to 5 pages). Aap kitne products sell karne ka plan kar rahe hain?',
-    newBusinessPlan: 'Agar aap naya business start kar rahe hain, meri pehli recommendation Web Development se shuruaat karna hai. Pehle ek responsive business website ya focused web app banayein, jahan customers aapki offering samajh saken aur enquiry, booking ya order kar saken. Starter business website listed ₹7,999 se hai, up to 5 pages. Products online sell karne hain toh E-Commerce Store path choose karein (₹14,999 se; Shopify par up to 25 products). Jab regular customers aa jayein aur mobile-specific features ki clear need ho, tab mobile app ki taraf expand karein. Aapka business kya offer karega—enquiries, bookings ya online orders?',
+    newBusinessPlan: 'Agar aap naya business start kar rahe hain, meri pehli recommendation Web Development se shuruaat hai. Shopify ya WooCommerce par responsive business website ya e-commerce store banayein. Business website ki starting scope ₹7,999 se hai. Batayein aapko enquiries, bookings, online sales ya security mein se kya chahiye.',
     languageChanged: 'Bilkul — is conversation mein main Hinglish mein hi reply karunga. Bataiye, aapko kis cheez mein help chahiye?',
     openers: ['Is service ka useful overview:', 'Yeh service is tarah kaam karti hai:'],
     starting: 'Starting price',
@@ -277,11 +239,12 @@ const copy = {
     process: 'Process: aapke goals aur requirements samajhna → scope aur quote agree karna → 50% advance → design/build → review aur testing → remaining payment aur handover. Timeline aur revision terms project scope mein confirm hote hain.',
     platform: 'Haan. Project ke hisaab se Shopify, Wix, WordPress/WooCommerce ya custom build suitable ho sakta hai. Recommendation se pehle products/content, required features, integrations, budget aur maintenance kaun karega—yeh check karte hain.',
     extraPagePrice: 'Listed starter business website ₹7,999 se hai aur ismein up to 5 pages hain. 5 se zyada pages starter scope se bahar hain; catalog mein per-page extra rate fixed nahi hai. Total pages, unique layouts, content aur forms/integrations jaise features ke hisaab se quote change hoga. Kitne pages chahiye aur kitne alag layouts honge, batayein—team exact quote de sakti hai.',
-    time: 'Simple website mein around 5–10 din lag sakte hain. Custom software/apps ka time features, integrations, content readiness, feedback aur approvals par depend karta hai. Video turnaround footage length aur edit requirements ke hisaab se hota hai. Scope review ke baad realistic schedule confirm hoga; yeh estimate hai, guaranteed deadline nahi.',
+    time: 'Simple website mein around 5–10 din lag sakte hain. Video turnaround footage length aur edit requirements par depend karta hai. Cybersecurity ka timeline authorized scope aur systems par depend karega. Scope review ke baad realistic schedule confirm hoga; yeh estimate hai, guaranteed deadline nahi.',
+    softwareAvailability: 'Custom software development abhi Craftoza ki available feature nahi hai. Abhi company Web Development, Cybersecurity aur Video Editing par focused hai. Future mein team capacity aur suitable scope ke basis par software development service launch ki ja sakti hai.',
     revision: 'Single video aur single graphic offerings mein one revision listed hai. Baaki services ke liye review rounds aur revision ka scope quote mein work start hone se pehle agree karna chahiye.',
     hosting: 'Har package mein domain, hosting, paid platform plans, third-party subscriptions, ad spend ya paid licenses included hone ki guarantee nahi hai. Quote approve karne se pehle possible extra costs clearly confirm kar lein.',
     generic: 'Main Craftoza services, starting prices, scope, timelines, payment terms aur process explain kar sakta hoon. Aap kya build karna chahte hain aur kaunse key features ya deadline hain?',
-    serviceList: 'Craftoza websites/web apps, e-commerce stores, SaaS software, mobile apps, video editing, graphic design, digital marketing, redesign/performance aur defensive cybersecurity offer karta hai. Kaunsi service explore kar rahe hain? Main scope aur starting price detail mein bataunga.',
+    serviceList: 'Craftoza teen focused services offer karta hai: Web Development, Cybersecurity aur Video Editing. Kaunsi service explore kar rahe hain? Main scope aur starting price detail mein bataunga.',
     priceIntro: 'Current listed starting prices',
     unpriced: 'Digital marketing, redesign aur cybersecurity ka quote scope review ke baad diya jata hai.',
     securityNote: 'Cybersecurity work sirf aapke own ya authorized systems tak limited hai.',
@@ -378,6 +341,15 @@ function isStartingBusinessQuestion(message) {
   ])
 }
 
+function isSoftwareQuestion(message) {
+  return includesAny(message, [
+    'software',
+    'software work', 'software development', 'custom software', 'software ban', 'software bana',
+    'software kaam', 'software kam', 'software project', 'software product', 'app development',
+    'सॉफ्टवेयर का काम', 'सॉफ्टवेयर काम', 'सॉफ्टवेयर डेवलपमेंट', 'सॉफ्टवेयर बन', 'सॉफ्टवेयर प्रोजेक्ट',
+  ])
+}
+
 function isGreetingOnly(message) {
   return /^(?:(?:hi+|hello+|hey+)(?:\s+(?:hi+|hello+|hey+))*|namaste|namaskar|good morning|good evening|नमस्ते|नमस्कार|हेलो|हाय)$/u.test(message)
 }
@@ -453,6 +425,10 @@ export function createAnswer(rawMessage, services, language, variant = 0, langua
 
   if (isStartingBusinessQuestion(message)) {
     return words.newBusinessPlan
+  }
+
+  if (isSoftwareQuestion(message)) {
+    return addAnswerOpener(words.softwareAvailability, words, variant)
   }
 
   if (isRecommendationQuestion(message)) {
