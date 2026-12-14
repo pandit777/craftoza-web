@@ -1,4 +1,5 @@
 User-agent: *
-Allow: /
+Disallow: /
+Allow: /sitemap.xml
 
 Sitemap: https://craftoza-web-dxim.vercel.app/sitemap.xml
