@@ -10,18 +10,6 @@ export const services = [
     icon: 'Code2',
     selectionGroups: [
       {
-        id: 'projectType',
-        label: 'What kind of web project do you need?',
-        required: true,
-        type: 'single',
-        options: [
-          { value: 'business', label: 'Business website' },
-          { value: 'ecommerce', label: 'E-commerce store — Shopify or WooCommerce' },
-          { value: 'redesign', label: 'Website redesign or speed optimization' },
-          { value: 'other', label: 'Other web development project' },
-        ],
-      },
-      {
         id: 'technology',
         label: 'Preferred platform',
         required: true,
@@ -30,7 +18,17 @@ export const services = [
           { value: 'shopify', label: 'Shopify' },
           { value: 'woocommerce', label: 'WooCommerce' },
           { value: 'custom', label: 'Custom website' },
-          { value: 'recommend', label: 'Recommend the best fit' },
+        ],
+      },
+      {
+        id: 'customStack',
+        label: 'Which custom website stack do you prefer?',
+        required: false,
+        requiredWhen: { groupId: 'technology', value: 'custom' },
+        type: 'single',
+        options: [
+          { value: 'php', label: 'PHP website' },
+          { value: 'node-react-vite', label: 'Node.js (React + Vite)' },
         ],
       },
     ],

@@ -26,14 +26,22 @@ export function validateSelections(value, service) {
   const selections = {}
   for (const group of service.selectionGroups) {
     const selected = value[group.id]
+    const conditionSatisfied = group.requiredWhen
+      && value[group.requiredWhen.groupId] === group.requiredWhen.value
+    const isAvailable = !group.requiredWhen || conditionSatisfied
+    const isRequired = Boolean(group.required || conditionSatisfied)
     const allowed = new Set(group.options.map((option) => option.value))
+
+    if (!isAvailable && selected !== undefined) {
+      throw new HttpError(400, 'One or more project selections are not valid for this service.')
+    }
 
     if (group.type === 'multi') {
       if (selected !== undefined && (!Array.isArray(selected) || selected.some((item) => typeof item !== 'string' || !allowed.has(item)))) {
         throw new HttpError(400, `Choose valid options for "${group.label}".`)
       }
       const uniqueSelections = [...new Set(selected || [])]
-      if (group.required && uniqueSelections.length === 0) {
+      if (isRequired && uniqueSelections.length === 0) {
         throw new HttpError(400, `Please select at least one option for "${group.label}".`)
       }
       if (uniqueSelections.length) selections[group.id] = uniqueSelections
@@ -43,7 +51,7 @@ export function validateSelections(value, service) {
     if (selected !== undefined && (typeof selected !== 'string' || !allowed.has(selected))) {
       throw new HttpError(400, `Choose a valid option for "${group.label}".`)
     }
-    if (group.required && selected === undefined) {
+    if (isRequired && selected === undefined) {
       throw new HttpError(400, `Please choose an option for "${group.label}".`)
     }
     if (selected !== undefined) selections[group.id] = selected

@@ -34,7 +34,6 @@ const emptyFormValues = {
   name: '',
   phone: '',
   service: '',
-  budget: '',
   details: '',
 }
 
@@ -317,36 +316,43 @@ function updateSeoMetadata(service) {
 function SelectionFields({ groups, value, onChange }) {
   return (
     <div className="selection-fields">
-      {groups.map((group) => (
-        <fieldset className="selection-group" key={group.id}>
-          <legend>{group.label}{group.required && <span>Required</span>}</legend>
-          {group.description && <p>{group.description}</p>}
-          <div className="selection-options">
-            {group.options.map((option) => {
-              const isMulti = group.type === 'multi'
-              const checked = isMulti
-                ? (value[group.id] || []).includes(option.value)
-                : (value[group.id] ?? group.defaultValue) === option.value
-              return (
-                <label className="selection-option" key={option.value}>
-                  <input
-                    checked={checked}
-                    name={group.id}
-                    onChange={(event) => onChange(group.id, option.value, event.target.checked, isMulti)}
-                    required={!isMulti && group.required}
-                    type={isMulti ? 'checkbox' : 'radio'}
-                    value={option.value}
-                  />
-                  <span>
-                    <strong>{option.label}</strong>
-                    {option.description && <small>{option.description}</small>}
-                  </span>
-                </label>
-              )
-            })}
-          </div>
-        </fieldset>
-      ))}
+      {groups.map((group) => {
+        const conditionSatisfied = group.requiredWhen
+          && value[group.requiredWhen.groupId] === group.requiredWhen.value
+        if (group.requiredWhen && !conditionSatisfied) return null
+        const isRequired = group.required || conditionSatisfied
+
+        return (
+          <fieldset className="selection-group" key={group.id}>
+            <legend>{group.label}{isRequired && <span>Required</span>}</legend>
+            {group.description && <p>{group.description}</p>}
+            <div className="selection-options">
+              {group.options.map((option) => {
+                const isMulti = group.type === 'multi'
+                const checked = isMulti
+                  ? (value[group.id] || []).includes(option.value)
+                  : (value[group.id] ?? group.defaultValue) === option.value
+                return (
+                  <label className="selection-option" key={option.value}>
+                    <input
+                      checked={checked}
+                      name={group.id}
+                      onChange={(event) => onChange(group.id, option.value, event.target.checked, isMulti)}
+                      required={!isMulti && isRequired}
+                      type={isMulti ? 'checkbox' : 'radio'}
+                      value={option.value}
+                    />
+                    <span>
+                      <strong>{option.label}</strong>
+                      {option.description && <small>{option.description}</small>}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+        )
+      })}
     </div>
   )
 }
@@ -587,7 +593,11 @@ function App() {
 
   const updateSelection = (groupId, optionValue, checked, isMulti) => {
     setSelections((current) => {
-      if (!isMulti) return { ...current, [groupId]: optionValue }
+      if (!isMulti) {
+        const next = { ...current, [groupId]: optionValue }
+        if (groupId === 'technology' && optionValue !== 'custom') delete next.customStack
+        return next
+      }
       const selected = current[groupId] || []
       return {
         ...current,
@@ -616,7 +626,10 @@ function App() {
     const selectedOptions = resolveSelections(selectedService.selectionGroups, selections)
     const missingGroup = selectedService.selectionGroups.find((group) => {
       const selected = selectedOptions[group.id]
-      return group.required && (group.type === 'multi'
+      const requiredWhenMatched = group.requiredWhen
+        && selectedOptions[group.requiredWhen.groupId] === group.requiredWhen.value
+      const isRequired = group.required || requiredWhenMatched
+      return isRequired && (group.type === 'multi'
         ? !Array.isArray(selected) || selected.length === 0
         : !selected)
     })
@@ -630,7 +643,6 @@ function App() {
       name: formValues.name,
       whatsapp: formValues.phone,
       service: formValues.service,
-      budget: formValues.budget,
       message: formValues.details,
       selections: selectedOptions,
     }
@@ -639,7 +651,6 @@ function App() {
       `Name: ${payload.name}`,
       `WhatsApp: ${payload.whatsapp}`,
       `Service: ${selectedService?.title || payload.service}`,
-      `Budget: ${payload.budget || 'Not specified'}`,
       ...describeSelections(selectedService, selectedOptions),
       `Project details: ${payload.message}`,
     ].join('\n')
@@ -674,6 +685,12 @@ function App() {
   }
 
   const activeService = services.find((service) => service.slug === formValues.service)
+  const preferredPlatformGroup = activeService?.slug === 'web-development'
+    ? activeService.selectionGroups.find((group) => group.id === 'technology')
+    : undefined
+  const remainingSelectionGroups = activeService?.selectionGroups.filter(
+    (group) => group.id !== preferredPlatformGroup?.id,
+  ) || []
   const coreServices = services.filter((service) =>
     ['web-development', 'cybersecurity', 'video-editing'].includes(service.slug),
   )
@@ -910,20 +927,25 @@ function App() {
                       {coreServices.map((service) => <option value={service.slug} key={service.slug}>{service.title}</option>)}
                     </select>
                   </label>
-                  <label>Approximate budget
-                    <select name="budget" onChange={updateField} value={formValues.budget}>
-                      <option value="">Select a budget</option>
-                      <option value="₹8,000 – ₹15,000">₹8,000 – ₹15,000</option>
-                      <option value="₹15,000 – ₹30,000">₹15,000 – ₹30,000</option>
-                      <option value="₹30,000 – ₹75,000">₹30,000 – ₹75,000</option>
-                      <option value="₹75,000+">₹75,000+</option>
-                      <option value="Need a recommendation">I’m not sure yet</option>
-                    </select>
-                  </label>
+                  {preferredPlatformGroup && (
+                    <label>{preferredPlatformGroup.label}
+                      <select
+                        name={preferredPlatformGroup.id}
+                        onChange={(event) => updateSelection(preferredPlatformGroup.id, event.target.value, true, false)}
+                        required={preferredPlatformGroup.required}
+                        value={selections[preferredPlatformGroup.id] || ''}
+                      >
+                        <option disabled value="">Choose a platform</option>
+                        {preferredPlatformGroup.options.map((option) => (
+                          <option value={option.value} key={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                 </div>
                 {activeService && (
                   <SelectionFields
-                    groups={activeService.selectionGroups}
+                    groups={remainingSelectionGroups}
                     value={selections}
                     onChange={updateSelection}
                   />
