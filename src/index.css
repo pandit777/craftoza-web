@@ -1379,7 +1379,7 @@ button {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 17px;
   margin-top: 38px;
 }
@@ -1456,6 +1456,97 @@ button {
   position: relative;
   height: 198px;
   overflow: hidden;
+}
+
+.velqra-art {
+  --showcase-ink: #315d50;
+  background: linear-gradient(145deg, #f3eadc, #d6e5d7);
+}
+
+.examsaarthi-art {
+  --showcase-ink: #2857a1;
+  background: linear-gradient(145deg, #d8eaff, #b5d4f4);
+}
+
+.showcase-preview {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  left: 18px;
+  display: grid;
+  justify-items: start;
+  max-width: 62%;
+}
+
+.showcase-preview > span {
+  color: var(--showcase-ink);
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.showcase-preview > strong {
+  margin-top: 8px;
+  color: #24352f;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+}
+
+.examsaarthi-art .showcase-preview > strong {
+  color: #18345c;
+}
+
+.showcase-preview > p {
+  margin-top: 7px;
+  color: #62706a;
+  font-size: 6px;
+}
+
+.examsaarthi-art .showcase-preview > p {
+  color: #536b8a;
+}
+
+.showcase-preview > b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 11px;
+  border-radius: 3px;
+  padding: 6px 8px;
+  color: white;
+  background: var(--showcase-ink);
+  font-size: 5px;
+  font-weight: 600;
+}
+
+.showcase-mark {
+  position: absolute;
+  top: 41px;
+  right: 20px;
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 24px;
+  color: var(--showcase-ink);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 24px rgba(27, 54, 65, 0.13);
+  transform: rotate(7deg);
+}
+
+.examsaarthi-art .showcase-mark {
+  border-radius: 50%;
+}
+
+.velqra-art .art-label {
+  color: #f7fff9;
+}
+
+.examsaarthi-art .art-label {
+  color: #f7fbff;
 }
 
 .delivery-copy {
@@ -1793,9 +1884,10 @@ button {
 }
 
 .project-copy > p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: #93a1b5;
-  font-size: 10px;
+  font-size: 11px;
+  line-height: 1.7;
 }
 
 .project-metric {
@@ -1811,6 +1903,21 @@ button {
 
 .project-metric svg {
   color: #56cf9a;
+}
+
+.project-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 15px;
+  color: #8bc5ff;
+  font-size: 10px;
+  font-weight: 650;
+  transition: color 160ms ease;
+}
+
+.project-visit:hover {
+  color: #b6e4ff;
 }
 
 .pricing-section {
@@ -1833,6 +1940,7 @@ button {
   min-height: 437px;
   flex-direction: column;
   padding: 25px 22px 20px;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
 }
 
 .pricing-popular {
@@ -1859,9 +1967,18 @@ button {
 }
 
 .plan-platform {
-  color: #79bfff;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 999px;
+  padding: 6px 9px;
+  color: #a7d2ff;
+  background: rgba(37, 99, 235, 0.1);
   font-size: 9px;
   font-weight: 650;
+  letter-spacing: 0.025em;
+  line-height: 1;
 }
 
 .pricing-card h3 {
@@ -1940,6 +2057,51 @@ button {
   min-height: 43px;
   margin-top: auto;
   font-size: 11px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pricing-grid:has(.pricing-card:hover, .pricing-card:focus-within) .pricing-popular:not(:hover):not(:focus-within) {
+    border-color: #202b3d;
+    background: linear-gradient(145deg, rgba(18, 27, 43, 0.94), rgba(15, 22, 34, 0.88));
+    box-shadow: none;
+  }
+
+  .pricing-card:hover,
+  .pricing-card:focus-within {
+    z-index: 1;
+    border-color: rgba(59, 130, 246, 0.75);
+    background: linear-gradient(160deg, rgba(23, 41, 69, 0.98), rgba(14, 22, 36, 0.97));
+    box-shadow: 0 0 45px rgba(37, 99, 235, 0.12);
+    transform: translateY(-4px);
+  }
+
+  .plan-button {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .pricing-card:hover .plan-platform,
+  .pricing-card:focus-within .plan-platform {
+    color: #b4dfff;
+  }
+
+  .pricing-card:hover h3,
+  .pricing-card:focus-within h3 {
+    color: #8bc5ff;
+  }
+
+  .pricing-card:hover .plan-button,
+  .pricing-card:focus-within .plan-button {
+    opacity: 1;
+    pointer-events: auto;
+    border-color: transparent;
+    color: #fff;
+    background: linear-gradient(110deg, #3b82f6 5%, #167ee9 48%, #06b6d4 100%);
+    box-shadow: 0 8px 26px rgba(37, 99, 235, 0.24);
+    transform: translateY(0);
+  }
 }
 
 .pricing-card > small {
@@ -2875,18 +3037,6 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .project-card:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .project-card:last-child .project-art {
-    height: 260px;
-  }
-
-  .project-card:last-child .art-browser {
-    height: 255px;
-  }
-
   .contact-layout {
     grid-template-columns: 1fr;
     gap: 36px;
@@ -3109,16 +3259,10 @@ button {
     margin-top: 28px;
   }
 
-  .project-card:last-child {
-    grid-column: auto;
-  }
-
-  .project-card:last-child .project-art,
   .project-art {
     height: 226px;
   }
 
-  .project-card:last-child .art-browser,
   .art-browser {
     height: 220px;
   }

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   AlertTriangle,
-  BadgeCheck,
   BarChart3,
   Check,
   ChevronDown,
@@ -17,7 +16,6 @@ import {
   Megaphone,
   MessageCircle,
   Palette,
-  Rocket,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -28,6 +26,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from './api.js'
 import Assistant from './Assistant.jsx'
+import { services as serviceCatalog } from '../server/services.js'
 
 const whatsappNumber = '918901346287'
 const whatsappUrl = `https://wa.me/${whatsappNumber}`
@@ -106,28 +105,34 @@ const steps = [
 
 const projects = [
   {
-    name: 'Hyperlocal Delivery Web App',
-    category: 'CUSTOM REACT / NODE',
-    description: 'Local commerce, made delightfully simple.',
-    className: 'delivery-art',
-    icon: Rocket,
-    metric: 'One smooth local checkout',
-  },
-  {
-    name: 'Urban Fashion Store',
-    category: 'SHOPIFY E-COMMERCE',
-    description: 'A bold storefront for everyday originals.',
-    className: 'fashion-art',
+    name: 'VELQRA',
+    category: 'BOTANICAL SKINCARE E-COMMERCE',
+    description: 'An India-focused botanical skincare and beauty storefront, built to make product discovery straightforward. Shoppers can explore product information, use a secure checkout, and find delivery support and customer policies in one polished online experience.',
+    className: 'velqra-art',
     icon: ShoppingBag,
-    metric: 'A storefront built to sell',
+    domain: 'velqra.co',
+    previewEyebrow: 'BOTANICAL BEAUTY & SKINCARE',
+    previewTitle: 'Care that feels close to nature.',
+    previewDescription: 'Explore skincare and beauty essentials.',
+    previewAction: 'SHOP THE COLLECTION',
+    artCaption: 'A botanical beauty storefront',
+    href: 'https://velqra.co',
+    metric: 'Product discovery, checkout & customer support',
   },
   {
-    name: 'Apex Multispecialty Clinic',
-    category: 'WORDPRESS WEBSITE',
-    description: 'A more welcoming way to find the right care.',
-    className: 'clinic-art',
-    icon: BadgeCheck,
-    metric: 'Care, clearly connected',
+    name: 'ExamSaarthi',
+    category: 'EDUCATION & EXAM PREPARATION',
+    description: 'An education-focused website for learners preparing for exams. Its student-first direction brings exam-related guidance and preparation information into a clear, approachable online destination, helping visitors find relevant next steps.',
+    className: 'examsaarthi-art',
+    icon: Layers3,
+    domain: 'examsaarthi.com',
+    previewEyebrow: 'LEARN. PREPARE. MOVE AHEAD.',
+    previewTitle: 'Your companion for exam prep.',
+    previewDescription: 'A clearer path for every learner.',
+    previewAction: 'EXPLORE EXAM GUIDANCE',
+    artCaption: 'A student-first learning experience',
+    href: 'https://examsaarthi.com',
+    metric: 'A focused destination for exam guidance',
   },
 ]
 
@@ -497,32 +502,18 @@ function ProjectArtwork({ project }) {
   return (
     <div className={`project-art ${project.className}`}>
       <div className="art-browser">
-        <div className="art-browser-bar"><span /><span /><span /><i>craftoza.in / showcase</i></div>
+        <div className="art-browser-bar"><span /><span /><span /><i>{project.domain}</i></div>
         <div className="art-canvas">
-          {project.className === 'delivery-art' && (
-            <>
-              <div className="delivery-copy"><span>FRESH, FROM YOUR NEIGHBORHOOD</span><strong>Good things<br />are close.</strong><i>Shop your local favorites.</i><b>Explore nearby <ArrowRight size={12} /></b></div>
-              <div className="delivery-bag"><ShoppingBag size={38} /><span>FRESH<br />DAILY</span></div>
-              <div className="delivery-spark">✳</div>
-            </>
-          )}
-          {project.className === 'fashion-art' && (
-            <>
-              <div className="fashion-label"><span>NEW DROP / 2025</span><strong>MADE<br />TO MOVE.</strong><i>Find your new everyday.</i><b>SHOP THE DROP <ArrowRight size={11} /></b></div>
-              <div className="fashion-model"><span /><i /><b /></div>
-              <div className="fashion-circle" />
-            </>
-          )}
-          {project.className === 'clinic-art' && (
-            <>
-              <div className="clinic-copy"><span>CARE THAT PUTS YOU FIRST</span><strong>Better care.<br /><i>Closer to home.</i></strong><p>Expert people. Thoughtful care.</p><b>Find a specialist <ArrowRight size={12} /></b></div>
-              <div className="clinic-cross">+</div>
-              <div className="clinic-card"><BadgeCheck size={18} /><span>Trusted care<br /><strong>All in one place</strong></span></div>
-            </>
-          )}
+          <div className="showcase-preview">
+            <span>{project.previewEyebrow}</span>
+            <strong>{project.previewTitle}</strong>
+            <p>{project.previewDescription}</p>
+            <b>{project.previewAction} <ArrowRight size={11} /></b>
+          </div>
+          <div className="showcase-mark"><Icon size={34} strokeWidth={1.5} /></div>
         </div>
       </div>
-      <div className="art-label"><span><Icon size={15} /> Made for real businesses</span><ArrowUpRight size={17} /></div>
+      <div className="art-label"><span><Icon size={15} /> {project.artCaption}</span><ArrowUpRight size={17} /></div>
     </div>
   )
 }
@@ -534,7 +525,7 @@ function App() {
     service: new URLSearchParams(window.location.search).get('service') || '',
   }))
   const [selections, setSelections] = useState(readInitialSelections)
-  const [services, setServices] = useState([])
+  const [services, setServices] = useState(serviceCatalog)
   const [servicesError, setServicesError] = useState('')
   const [serviceDetails, setServiceDetails] = useState(null)
   const [serviceDetailsError, setServiceDetailsError] = useState('')
@@ -834,6 +825,9 @@ function App() {
                     <div className="project-title-row"><h3>{project.name}</h3><span><ArrowUpRight size={16} /></span></div>
                     <p>{project.description}</p>
                     <div className="project-metric"><Check size={14} />{project.metric}</div>
+                    <a className="project-visit" href={project.href} rel="noreferrer" target="_blank">
+                      Visit website <ArrowUpRight size={15} />
+                    </a>
                   </div>
                 </article>
               ))}
@@ -860,7 +854,7 @@ function App() {
                   <span className="plan-includes">A thoughtful starting point includes:</span>
                   <ul>{plan.features.map((feature) => <li key={feature}><Check size={15} />{feature}</li>)}</ul>
                   <button className={`button ${plan.popular ? 'button-primary' : 'button-outline'} plan-button`} type="button" onClick={() => selectPlan(plan.service)}>
-                    Select Plan <ArrowRight size={16} />
+                    Select {plan.name} Service <ArrowRight size={16} />
                   </button>
                   <small>Final quote tailored to your project.</small>
                 </article>
