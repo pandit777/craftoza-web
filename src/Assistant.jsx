@@ -3,15 +3,54 @@ import { ArrowUpRight, Bot, MessageCircle, Send, Sparkles, X } from 'lucide-reac
 import { apiRequest } from './api.js'
 import {
   conversationText,
+  calculateWebsiteEstimate,
   createAnswer,
   detectConversationLanguage,
   isQuoteRelevant,
+  isWebsiteEstimateRequest,
   localizeGroupDescription,
   localizeGroupLabel,
 } from './assistant-responses.js'
 
 const welcomeMessage = { role: 'assistant', text: 'Hi! Ask me about our services, pricing, or timelines.' }
-const budgetOptions = ['₹8,000 – ₹15,000', '₹15,000 – ₹30,000', '₹30,000 – ₹75,000', '₹75,000+', 'Need a recommendation']
+const budgetOptions = ['₹4,000 – ₹8,000', '₹8,000 – ₹15,000', '₹15,000 – ₹35,000', '₹35,000 – ₹75,000', '₹75,000 – ₹1,00,000', '₹1,00,000+', 'Need a recommendation']
+const websiteTypes = [
+  { value: 'business', label: 'Business website' },
+  { value: 'ecommerce', label: 'E-commerce store' },
+  { value: 'education', label: 'Education website' },
+  { value: 'lms', label: 'LMS / student portal' },
+  { value: 'portfolio', label: 'Portfolio / blog' },
+  { value: 'custom', label: 'Custom website / web app' },
+]
+const websiteFeatureChoices = [
+  { value: 'none', label: 'No additional features' },
+  { value: 'payment-gateway', label: 'Payment gateway' },
+  { value: 'shiprocket', label: 'Shiprocket shipping / tracking' },
+  { value: 'otp-verification', label: 'OTP verification' },
+  { value: 'advanced-returns', label: 'Advanced returns / refunds' },
+  { value: 'admin-api-database', label: 'Custom admin panel / backend / API / database' },
+  { value: 'seo-setup', label: 'SEO setup (from ₹4,999 one-time)' },
+  { value: 'seo-monthly', label: 'Ongoing SEO (from ₹9,999/month)' },
+  { value: 'other', label: 'Other custom feature / integration' },
+]
+
+function websiteStackChoices(type) {
+  const choices = [
+    { value: 'standard', label: 'Standard / WordPress (basic site)' },
+    { value: 'shopify', label: 'Shopify' },
+    { value: 'woocommerce', label: 'WooCommerce (custom quote)' },
+    { value: 'php', label: 'Custom PHP' },
+    { value: 'other-stack', label: 'Other custom stack' },
+    { value: 'node-react-vite', label: 'Node.js + React/Vite' },
+  ]
+  if (type === 'ecommerce') return choices.filter(({ value }) => value !== 'standard')
+  if (type === 'lms' || type === 'custom') return choices.filter(({ value }) => !['standard', 'shopify', 'woocommerce'].includes(value))
+  return choices.filter(({ value }) => !['shopify', 'woocommerce'].includes(value))
+}
+
+function formatRupees(amount) {
+  return `₹${amount.toLocaleString('en-IN')}`
+}
 
 function scrollMessagesToBottom(container, behavior = 'smooth') {
   if (container) container.scrollTo({ top: container.scrollHeight, behavior })
@@ -23,6 +62,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([welcomeMessage])
   const [quoteFlow, setQuoteFlow] = useState(null)
+  const [websiteEstimateFlow, setWebsiteEstimateFlow] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [responseLanguage, setResponseLanguage] = useState('en')
   const [languagePreference, setLanguagePreference] = useState(null)
@@ -97,6 +137,223 @@ export default function Assistant({ services = [], whatsappUrl }) {
     }
   }, [isOpen])
 
+  const appendAssistantMessage = (text, extra = {}) => {
+    setMessages((current) => [...current, { role: 'assistant', text, ...extra }])
+  }
+
+  const askWebsiteEstimateStep = (flow, language = responseLanguage) => {
+    setWebsiteEstimateFlow(flow)
+
+    if (flow.step === 'type') {
+      appendAssistantMessage(conversationText(language, 'websiteTypePrompt'), {
+        choices: websiteTypes,
+        websiteEstimate: true,
+      })
+    } else if (flow.step === 'pages') {
+      appendAssistantMessage(conversationText(language, 'websitePagesPrompt'))
+    } else if (flow.step === 'stack') {
+      appendAssistantMessage(conversationText(language, 'websiteStackPrompt'), {
+        choices: websiteStackChoices(flow.data.type),
+        websiteEstimate: true,
+      })
+    } else if (flow.step === 'features') {
+      appendAssistantMessage(conversationText(language, 'websiteFeaturesPrompt'), {
+        choices: websiteFeatureChoices,
+        multiChoice: true,
+        continueSelection: true,
+        websiteEstimate: true,
+      })
+    } else if (flow.step === 'details') {
+      appendAssistantMessage(conversationText(language, 'websiteDetailsPrompt'))
+    }
+  }
+
+  const startWebsiteEstimate = (text, language) => {
+    setMessages((current) => [...current, { role: 'user', text }])
+    askWebsiteEstimateStep({ step: 'type', data: {} }, language)
+  }
+
+  const finishWebsiteEstimate = (flow, language) => {
+    const estimate = calculateWebsiteEstimate({
+      type: flow.data.type,
+      pages: flow.data.pages,
+      stack: flow.data.stack,
+      features: flow.data.features,
+    }, services)
+    const featureLabels = flow.data.features
+      .map((value) => websiteFeatureChoices.find((choice) => choice.value === value)?.label)
+      .filter(Boolean)
+    const includedGateway = estimate.pricedFeatures.some((item) => item.id === 'payment-gateway')
+    const paidSeo = estimate.pricedFeatures.filter((item) => item.id !== 'payment-gateway')
+    const unpricedFeatureLabels = estimate.unpricedFeatures
+      .map((value) => websiteFeatureChoices.find((choice) => choice.value === value)?.label)
+      .filter(Boolean)
+    const customDetails = /^(?:none|no|nope|नहीं|नही|kuch nahi|kuch nahi chahiye)$/iu.test(flow.data.details.trim())
+      ? ''
+      : flow.data.details.trim()
+    const languageLabels = {
+      en: {
+        base: (name, price) => `Starting package: ${name} — ${formatRupees(price)}.`,
+        starterPages: (pages) => `Pages: ${pages}; within the listed starter scope of up to 5 pages.`,
+        extraPages: (pages) => `${pages} page(s) are beyond the 5-page starter scope; no per-page rate is listed, so they need a custom quote.`,
+        unspecifiedPages: (pages) => `Requested pages: ${pages}; the catalog does not specify the included page count for this platform/package.`,
+        seoSetup: (price) => `SEO setup: add ${formatRupees(price)} one-time (listed starting price).`,
+        monthlySeo: (price) => `Ongoing SEO: ${formatRupees(price)}/month separately; not included in the one-time estimate.`,
+        includedGateway: 'One standard payment gateway is included in the listed e-commerce starting package.',
+        unpriced: (items) => `Items needing custom pricing: ${items}.`,
+        noExtras: 'No additional priced features selected.',
+        details: (value) => `Other requested scope, not priced: ${value}.`,
+      },
+      hi: {
+        base: (name, price) => `शुरुआती package: ${name} — ${formatRupees(price)}।`,
+        starterPages: (pages) => `Pages: ${pages}; सूचीबद्ध starter scope में 5 तक pages शामिल हैं।`,
+        extraPages: (pages) => `${pages} page(s) 5-page starter scope से अधिक हैं; प्रति page कीमत सूची में नहीं है, इसलिए custom quote चाहिए।`,
+        unspecifiedPages: (pages) => `माँगे गए pages: ${pages}; इस platform/package में शामिल pages की संख्या सूची में नहीं है।`,
+        seoSetup: (price) => `SEO setup: one-time ${formatRupees(price)} जोड़ें (सूचीबद्ध शुरुआती कीमत)।`,
+        monthlySeo: (price) => `Ongoing SEO: अलग से ${formatRupees(price)}/month; one-time estimate में शामिल नहीं।`,
+        includedGateway: 'एक standard payment gateway सूचीबद्ध e-commerce starting package में शामिल है।',
+        unpriced: (items) => `जिनकी custom कीमत तय करनी होगी: ${items}।`,
+        noExtras: 'कोई अतिरिक्त priced feature नहीं चुना।',
+        details: (value) => `अन्य माँगा गया scope, जिसकी कीमत शामिल नहीं है: ${value}।`,
+      },
+      hinglish: {
+        base: (name, price) => `Starting package: ${name} — ${formatRupees(price)}.`,
+        starterPages: (pages) => `Pages: ${pages}; listed starter scope mein up to 5 pages included hain.`,
+        extraPages: (pages) => `${pages} page(s) 5-page starter scope se extra hain; per-page rate listed nahi hai, isliye custom quote chahiye.`,
+        unspecifiedPages: (pages) => `Requested pages: ${pages}; is platform/package mein kitne pages included hain, catalog mein specified nahi hai.`,
+        seoSetup: (price) => `SEO setup: one-time ${formatRupees(price)} add hoga (listed starting price).`,
+        monthlySeo: (price) => `Ongoing SEO: alag se ${formatRupees(price)}/month; one-time estimate mein included nahi.`,
+        includedGateway: 'Ek standard payment gateway listed e-commerce starting package mein included hai.',
+        unpriced: (items) => `Jinki custom pricing confirm karni hogi: ${items}.`,
+        noExtras: 'Koi additional priced feature select nahi kiya.',
+        details: (value) => `Other requested scope, jiska price include nahi hai: ${value}.`,
+      },
+    }
+    const labels = languageLabels[language] || languageLabels.en
+    const pageLine = estimate.extraPages === null
+      ? labels.unspecifiedPages(estimate.pageCount)
+      : estimate.extraPages > 0
+        ? labels.extraPages(estimate.extraPages)
+        : labels.starterPages(estimate.pageCount)
+    const seoLine = paidSeo.map((item) => (
+      item.id === 'seo-setup'
+        ? labels.seoSetup(item.price)
+        : labels.monthlySeo(item.price)
+    )).join('\n')
+    const featureLines = [
+      ...(includedGateway ? [labels.includedGateway] : []),
+      ...(unpricedFeatureLabels.length ? [labels.unpriced(unpricedFeatureLabels.join(', '))] : []),
+      ...(!featureLabels.length ? [labels.noExtras] : []),
+    ]
+    const customLine = customDetails ? labels.details(customDetails) : ''
+    const typeLabel = websiteTypes.find((item) => item.value === flow.data.type)?.label || flow.data.type
+    const stackLabel = websiteStackChoices(flow.data.type).find((item) => item.value === flow.data.stack)?.label || flow.data.stack
+    const values = {
+      type: typeLabel,
+      stack: stackLabel,
+      pages: flow.data.pages,
+      price: estimate.oneTimeStartingPrice === null ? '' : `${formatRupees(estimate.oneTimeStartingPrice)}+`,
+      baseLine: estimate.basePrice === null ? '' : labels.base(estimate.basePackageName, estimate.basePrice),
+      pageLine,
+      seoLine: seoLine ? `\n${seoLine}` : '',
+      featuresLine: featureLines.length ? `\n${featureLines.join('\n')}` : '',
+      customLine: customLine ? `\n${customLine}` : '',
+    }
+    const answer = estimate.requiresManualQuote
+      ? conversationText(language, 'websiteEstimateManual', values)
+      : conversationText(language, 'websiteEstimateResult', values)
+
+    setWebsiteEstimateFlow(null)
+    appendAssistantMessage(answer, { showQuote: true })
+  }
+
+  const handleWebsiteEstimateText = (text, language) => {
+    if (websiteEstimateFlow?.step === 'pages') {
+      const pageCount = Number(text.match(/\d+/u)?.[0])
+      if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
+        appendAssistantMessage(conversationText(language, 'websiteInvalidPages'))
+        return
+      }
+      setMessages((current) => [...current, { role: 'user', text }])
+      askWebsiteEstimateStep({
+        ...websiteEstimateFlow,
+        step: 'stack',
+        data: { ...websiteEstimateFlow.data, pages: pageCount },
+      }, language)
+      return
+    }
+
+    if (websiteEstimateFlow?.step === 'details') {
+      if (text.length > 1000) {
+        appendAssistantMessage(conversationText(language, 'detailsLimit'))
+        return
+      }
+      const flow = { ...websiteEstimateFlow, data: { ...websiteEstimateFlow.data, details: text } }
+      setMessages((current) => [...current, { role: 'user', text }])
+      finishWebsiteEstimate(flow, language)
+    }
+  }
+
+  const chooseWebsiteEstimateOption = (value) => {
+    if (!websiteEstimateFlow || isSubmitting) return
+    const flow = websiteEstimateFlow
+    const lastMessage = messages[messages.length - 1]
+    const choice = lastMessage.choices?.find((item) => item.value === value)
+    if (!choice) return
+
+    if (flow.step === 'features') {
+      let selectedValues
+      if (value === 'none') {
+        selectedValues = ['none']
+      } else {
+        selectedValues = (flow.selectedValues || []).filter((item) => item !== 'none')
+        selectedValues = selectedValues.includes(value)
+          ? selectedValues.filter((item) => item !== value)
+          : [...selectedValues, value]
+      }
+      setWebsiteEstimateFlow({ ...flow, selectedValues })
+      setMessages((current) => current.map((message, index) => (
+        index === current.length - 1 ? { ...message, selectedValues, selectionError: undefined } : message
+      )))
+      return
+    }
+
+    setMessages((current) => [...current, { role: 'user', text: choice.label }])
+    if (flow.step === 'type') {
+      askWebsiteEstimateStep({
+        step: 'pages',
+        data: { type: value },
+      })
+    } else if (flow.step === 'stack') {
+      askWebsiteEstimateStep({
+        ...flow,
+        step: 'features',
+        data: { ...flow.data, stack: value },
+        selectedValues: [],
+      })
+    }
+  }
+
+  const continueWebsiteEstimateSelection = () => {
+    if (websiteEstimateFlow?.step !== 'features' || !websiteEstimateFlow.selectedValues?.length || isSubmitting) {
+      setMessages((current) => current.map((message, index) => (
+        index === current.length - 1
+          ? { ...message, selectionError: conversationText(responseLanguage, 'select') }
+          : message
+      )))
+      return
+    }
+
+    const features = websiteEstimateFlow.selectedValues.filter((value) => value !== 'none')
+    const labels = features.map((value) => websiteFeatureChoices.find((choice) => choice.value === value)?.label).filter(Boolean)
+    setMessages((current) => [...current, { role: 'user', text: labels.length ? labels.join(', ') : 'No additional features' }])
+    askWebsiteEstimateStep({
+      ...websiteEstimateFlow,
+      step: 'details',
+      data: { ...websiteEstimateFlow.data, features },
+    })
+  }
+
   const sendMessage = (text = question) => {
     const trimmed = text.trim()
     if (!trimmed) return
@@ -121,6 +378,18 @@ export default function Assistant({ services = [], whatsappUrl }) {
       return
     }
 
+    if (websiteEstimateFlow) {
+      handleWebsiteEstimateText(trimmed, detected.language)
+      setQuestion('')
+      return
+    }
+
+    if (isWebsiteEstimateRequest(trimmed)) {
+      startWebsiteEstimate(trimmed, detected.language)
+      setQuestion('')
+      return
+    }
+
     setMessages((current) => [
       ...current,
       { role: 'user', text: trimmed },
@@ -131,10 +400,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
       },
     ])
     setQuestion('')
-  }
-
-  const appendAssistantMessage = (text, extra = {}) => {
-    setMessages((current) => [...current, { role: 'assistant', text, ...extra }])
   }
 
   const beginQuoteFlow = () => {
@@ -331,6 +596,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
     setQuestion('')
     setMessages([welcomeMessage])
     setQuoteFlow(null)
+    setWebsiteEstimateFlow(null)
     setResponseLanguage('en')
     setLanguagePreference(null)
     responseVariantRef.current = 0
@@ -352,7 +618,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
                 <div className="assistant-message-content">
                   <p>{message.text}</p>
                   {message.showQuote && (
-                    <button className="button button-primary assistant-quote-button" type="button" disabled={Boolean(quoteFlow) || isSubmitting} onClick={beginQuoteFlow}>
+                    <button className="button button-primary assistant-quote-button" type="button" disabled={Boolean(quoteFlow || websiteEstimateFlow) || isSubmitting} onClick={beginQuoteFlow}>
                       {conversationText(responseLanguage, 'quoteButton')} <ArrowUpRight size={14} />
                     </button>
                   )}
@@ -366,8 +632,8 @@ export default function Assistant({ services = [], whatsappUrl }) {
                             type="button"
                             key={value}
                             aria-pressed={message.multiChoice ? Boolean(selected) : undefined}
-                            disabled={isSubmitting}
-                            onClick={() => chooseQuoteOption(value)}
+                            disabled={isSubmitting || index !== messages.length - 1}
+                            onClick={() => (message.websiteEstimate ? chooseWebsiteEstimateOption(value) : chooseQuoteOption(value))}
                           >
                             {label}
                           </button>
@@ -375,7 +641,12 @@ export default function Assistant({ services = [], whatsappUrl }) {
                       })}
                       {message.selectionError && <span className="assistant-choice-error" role="alert">{message.selectionError}</span>}
                       {message.continueSelection && (
-                        <button className="button button-primary assistant-quote-button" type="button" onClick={continueMultiSelection}>
+                        <button
+                          className="button button-primary assistant-quote-button"
+                          type="button"
+                          disabled={isSubmitting || index !== messages.length - 1}
+                          onClick={() => (message.websiteEstimate ? continueWebsiteEstimateSelection() : continueMultiSelection())}
+                        >
                           {conversationText(responseLanguage, 'continue')} <ArrowUpRight size={14} />
                         </button>
                       )}
@@ -391,7 +662,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
             ))}
           </div>
           <form className="assistant-form" onSubmit={(event) => { event.preventDefault(); sendMessage() }}>
-            <label className="sr-only" htmlFor="assistant-question">{quoteFlow ? 'Answer Craftoza quote questions' : 'Ask about Craftoza services'}</label>
+            <label className="sr-only" htmlFor="assistant-question">{quoteFlow || websiteEstimateFlow ? 'Answer Craftoza project questions' : 'Ask about Craftoza services'}</label>
             <input
               ref={questionInputRef}
               id="assistant-question"
@@ -401,11 +672,26 @@ export default function Assistant({ services = [], whatsappUrl }) {
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder={quoteFlow?.step === 'name' ? 'Your full name...' : quoteFlow?.step === 'whatsapp' ? 'Your WhatsApp number...' : quoteFlow?.step === 'details' ? 'Describe your project...' : 'Type your question...'}
-              maxLength={quoteFlow?.step === 'details' ? 1200 : quoteFlow?.step === 'name' ? 100 : quoteFlow?.step === 'whatsapp' ? 40 : 300}
-              disabled={isSubmitting || ['service', 'budget', 'selection', 'review'].includes(quoteFlow?.step)}
+              placeholder={
+                quoteFlow?.step === 'name' ? 'Your full name...'
+                  : quoteFlow?.step === 'whatsapp' ? 'Your WhatsApp number...'
+                    : quoteFlow?.step === 'details' ? 'Describe your project...'
+                      : websiteEstimateFlow?.step === 'pages' ? 'e.g. 5'
+                        : websiteEstimateFlow?.step === 'details' ? 'Type none or describe another feature...'
+                          : 'Type your question...'
+              }
+              maxLength={quoteFlow?.step === 'details' ? 1200 : quoteFlow?.step === 'name' ? 100 : quoteFlow?.step === 'whatsapp' ? 40 : websiteEstimateFlow?.step === 'details' ? 1000 : 300}
+              disabled={isSubmitting
+                || ['service', 'budget', 'selection', 'review'].includes(quoteFlow?.step)
+                || ['type', 'stack', 'features'].includes(websiteEstimateFlow?.step)}
             />
-            <button type="submit" aria-label="Send question" disabled={!question.trim() || isSubmitting || ['service', 'budget', 'selection', 'review'].includes(quoteFlow?.step)}><Send size={16} /></button>
+            <button
+              type="submit"
+              aria-label="Send question"
+              disabled={!question.trim() || isSubmitting
+                || ['service', 'budget', 'selection', 'review'].includes(quoteFlow?.step)
+                || ['type', 'stack', 'features'].includes(websiteEstimateFlow?.step)}
+            ><Send size={16} /></button>
           </form>
           <p className="assistant-disclaimer">Instant FAQ answers. Final quote and timeline are confirmed by our team.</p>
           <a className="assistant-whatsapp-link" href={whatsappUrl} target="_blank" rel="noreferrer">

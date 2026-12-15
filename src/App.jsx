@@ -26,10 +26,9 @@ import {
 } from 'lucide-react'
 import { apiRequest } from './api.js'
 import Assistant from './Assistant.jsx'
+import { supportEmail, supportWhatsAppUrl } from './contact-details.js'
 import { services as serviceCatalog } from '../server/services.js'
 
-const whatsappNumber = '918901346287'
-const whatsappUrl = `https://wa.me/${whatsappNumber}`
 const emptyFormValues = {
   name: '',
   phone: '',
@@ -53,7 +52,7 @@ const platforms = [
   { label: 'Tailwind CSS', icon: Palette },
 ]
 
-const serviceIcons = { Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Store, Zap }
+const serviceIcons = { BarChart3, Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Store, Zap }
 
 const advantages = [
   {
@@ -138,16 +137,31 @@ const projects = [
 const plans = [
   {
     name: 'Web Development',
-    detail: 'For businesses ready for a fast, conversion-focused web presence.',
+    detail: 'Business website starter pricing; e-commerce is priced by platform and scope.',
     price: '₹7,999',
     platform: 'Websites & E-commerce',
     service: 'web-development',
     features: [
-      'Mobile-friendly design',
-      'Shopify or WooCommerce stores',
+      'Business website up to 5 pages',
+      'Education websites and LMS by scope',
+      'Shopify e-commerce from ₹35,000+',
+      'Custom e-commerce from ₹75,000+',
       'Responsive redesigns',
       'Basic on-page SEO',
       'Launch guidance',
+    ],
+  },
+  {
+    name: 'SEO',
+    detail: 'A separate SEO foundation with optional ongoing monthly optimization.',
+    price: '₹4,999',
+    platform: 'Search visibility',
+    service: 'seo',
+    features: [
+      'One-time technical and on-page setup',
+      'Keyword and content optimization',
+      'Ongoing SEO support from ₹9,999/month',
+      'No guaranteed rankings or sales',
     ],
   },
   {
@@ -167,7 +181,7 @@ const plans = [
   {
     name: 'Video Editing',
     detail: 'For scroll-stopping short-form and brand content.',
-    price: '₹999',
+    price: formatPrice(serviceCatalog.find((service) => service.slug === 'video-editing').startingPrice),
     platform: 'Reels, YouTube & Ads',
     service: 'video-editing',
     features: [
@@ -437,7 +451,7 @@ function ServiceDetailPage({ service, selections, onSelectionChange, services })
       <footer className="service-page-footer">
         <div className="page-container"><a href="/">Craftoza</a><span>Have a different idea?</span><a href="/#services">Explore all services <ArrowRight size={14} /></a></div>
       </footer>
-      <Assistant services={services} whatsappUrl={whatsappUrl} />
+      <Assistant services={services} whatsappUrl={supportWhatsAppUrl} />
     </>
   )
 }
@@ -661,7 +675,7 @@ function App() {
         body: JSON.stringify(payload),
       })
       setSheetSyncStatus(result.sheetSync?.status || 'not_configured')
-      setInquiryLink(`${whatsappUrl}?text=${encodeURIComponent(inquiry)}`)
+      setInquiryLink(`${supportWhatsAppUrl}?text=${encodeURIComponent(inquiry)}`)
       setFormValues(emptyFormValues)
       setSelections({})
     } catch (error) {
@@ -692,7 +706,7 @@ function App() {
     (group) => group.id !== preferredPlatformGroup?.id,
   ) || []
   const coreServices = services.filter((service) =>
-    ['web-development', 'cybersecurity', 'video-editing'].includes(service.slug),
+    ['web-development', 'seo', 'cybersecurity', 'video-editing'].includes(service.slug),
   )
 
   return (
@@ -759,7 +773,7 @@ function App() {
               eyebrow="WHAT WE DO"
               title="Explore Craftoza"
               highlight="services."
-              description="Choose one of our three focused services."
+              description="Choose from our focused digital services."
             />
             {servicesError && <p className="form-error" role="alert">{servicesError}</p>}
             <div className="services-grid">
@@ -897,7 +911,7 @@ function App() {
                 <span><Check size={15} /> A reply within one business day</span>
                 <span><Check size={15} /> Talk directly with your project team</span>
               </div>
-              <a className="contact-email" href="mailto:gs8901346287@gmail.com"><span className="email-icon">@</span><span><small>PREFER EMAIL?</small><strong>gs8901346287@gmail.com</strong></span><ArrowUpRight size={17} /></a>
+              <a className="contact-email" href={`mailto:${supportEmail}`}><span className="email-icon">@</span><span><small>PREFER EMAIL?</small><strong>{supportEmail}</strong></span><ArrowUpRight size={17} /></a>
             </div>
             <div className="contact-form-card">
               <div className="form-heading"><span className="form-heading-icon"><MessageCircle size={18} /></span><div><h3>Let’s make it happen.</h3><p>Tell us a little about your project.</p></div></div>
@@ -967,7 +981,7 @@ function App() {
             <div className="footer-brand">
               <a href="#home" aria-label="Craftoza home"><img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza logo" /></a>
               <p>Good ideas, thoughtfully made.<br />AI-accelerated web &amp; app development for businesses with big plans.</p>
-              <a className="footer-email" href="mailto:gs8901346287@gmail.com">gs8901346287@gmail.com <ArrowUpRight size={14} /></a>
+              <a className="footer-email" href={`mailto:${supportEmail}`}>{supportEmail} <ArrowUpRight size={14} /></a>
             </div>
             <div className="footer-links"><strong>EXPLORE</strong>{navLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
             <div className="footer-links"><strong>OUR SERVICES</strong><a href="/services/web-development">Web Development</a><a href="/services/cybersecurity">Cybersecurity</a><a href="/services/video-editing">Video Editing</a></div>
@@ -977,7 +991,7 @@ function App() {
         </div>
       </footer>
 
-      <Assistant services={services} whatsappUrl={whatsappUrl} />
+      <Assistant services={services} whatsappUrl={supportWhatsAppUrl} />
     </>
   )
 }

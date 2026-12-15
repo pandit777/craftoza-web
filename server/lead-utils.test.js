@@ -4,6 +4,7 @@ import { validateSelections } from './lead-utils.js'
 import { services } from './services.js'
 
 const service = services.find((item) => item.slug === 'web-development')
+const seoService = services.find((item) => item.slug === 'seo')
 
 test('does not require a custom stack for a hosted platform', () => {
   assert.deepEqual(validateSelections({ technology: 'shopify' }, service), {
@@ -32,4 +33,11 @@ test('rejects custom stack choices unless the custom website platform is selecte
 test('offers only Shopify, WooCommerce, and custom website as platforms', () => {
   const platformGroup = service.selectionGroups.find((group) => group.id === 'technology')
   assert.deepEqual(platformGroup.options.map((option) => option.value), ['shopify', 'woocommerce', 'custom'])
+})
+
+test('validates SEO quote selections for setup and monthly support', () => {
+  assert.deepEqual(
+    validateSelections({ seoPackage: 'seo-monthly', seoGoals: ['technical', 'monitoring'] }, seoService),
+    { seoPackage: 'seo-monthly', seoGoals: ['technical', 'monitoring'] },
+  )
 })

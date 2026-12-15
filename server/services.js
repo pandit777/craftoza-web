@@ -1,10 +1,12 @@
+const videoEditingStartingPrice = 999
+
 export const services = [
   {
     slug: 'web-development',
     title: 'Web Development',
     category: 'WEBSITES & STORES',
-    summary: 'Fast, responsive business websites, e-commerce stores (Shopify/WooCommerce), and high-speed redesigns built to convert.',
-    description: 'Fast, responsive business websites, e-commerce stores built on Shopify or WooCommerce, and high-speed redesigns built to convert.',
+    summary: 'Business and education websites from ₹7,999, Shopify e-commerce from ₹35,000, and custom stores from ₹75,000+.',
+    description: 'Responsive business and education websites, LMS portals, Shopify e-commerce, and custom stores with scope-based pricing by platform and stack.',
     startingPrice: 7999,
     priceUnit: 'project',
     icon: 'Code2',
@@ -28,19 +30,70 @@ export const services = [
         type: 'single',
         options: [
           { value: 'php', label: 'PHP website' },
+          { value: 'other-stack', label: 'Other custom stack' },
           { value: 'node-react-vite', label: 'Node.js (React + Vite)' },
         ],
       },
     ],
     features: [
       'Responsive, conversion-focused design',
+      'Education websites and LMS portals scoped to your needs',
       'Shopify or WooCommerce development',
       'Performance and speed improvements',
       'SEO-ready foundations and launch support',
     ],
     packages: [
       { name: 'Business website', price: 7999, detail: 'Responsive website scoped around your goals' },
-      { name: 'E-commerce or custom web build', price: null, detail: 'Final quote based on platform and project scope' },
+      { name: 'Shopify e-commerce', price: 35000, detail: 'Hosted store setup; platform, gateway, SMS and subscription fees are separate' },
+      { name: 'Custom e-commerce (PHP)', price: 75000, detail: 'Starting estimate; scope and integrations affect the final quote' },
+      { name: 'Custom e-commerce (other stack)', price: 85000, detail: 'Starting estimate; scope and integrations affect the final quote' },
+      { name: 'Custom e-commerce (Node.js + React/Vite)', price: 100000, detail: 'Performance-focused custom build; starting estimate, not a guaranteed speed result' },
+    ],
+  },
+  {
+    slug: 'seo',
+    title: 'SEO',
+    category: 'SEARCH VISIBILITY',
+    summary: 'Separate one-time SEO foundations and ongoing search optimization, scoped to your site and target market.',
+    description: 'Technical and on-page SEO foundations, plus optional ongoing keyword/content optimization and monitoring. SEO work does not guarantee rankings, traffic, or sales.',
+    startingPrice: 4999,
+    priceUnit: 'project',
+    icon: 'BarChart3',
+    selectionGroups: [
+      {
+        id: 'seoPackage',
+        label: 'What kind of SEO support do you need?',
+        required: true,
+        type: 'single',
+        options: [
+          { value: 'seo-setup', label: 'One-time SEO foundation' },
+          { value: 'seo-monthly', label: 'Ongoing monthly SEO' },
+        ],
+      },
+      {
+        id: 'seoGoals',
+        label: 'Which SEO areas should we review?',
+        description: 'Choose all that apply; final deliverables depend on the site and agreed scope.',
+        required: true,
+        type: 'multi',
+        options: [
+          { value: 'technical', label: 'Technical SEO and indexability' },
+          { value: 'on-page', label: 'On-page content and metadata' },
+          { value: 'local', label: 'Local SEO and location pages' },
+          { value: 'keyword-content', label: 'Keyword and content planning' },
+          { value: 'monitoring', label: 'Ongoing monitoring and reporting' },
+        ],
+      },
+    ],
+    features: [
+      'Technical and on-page SEO foundations',
+      'Keyword/content optimization by agreed scope',
+      'Indexability and sitemap checks',
+      'Progress monitoring and reporting for monthly plans',
+    ],
+    packages: [
+      { name: 'One-time SEO foundation', price: 4999, detail: 'Starting estimate for a scoped technical and on-page setup' },
+      { name: 'Ongoing SEO support', price: 9999, detail: 'Starting estimate per month; scope and deliverables are agreed in advance' },
     ],
   },
   {
@@ -109,7 +162,7 @@ export const services = [
     category: 'VIDEO & CONTENT',
     summary: 'Scroll-stopping edits for Instagram Reels, YouTube, ads, and your brand story.',
     description: 'Scroll-stopping edits for Instagram Reels, YouTube, ads, and your brand story.',
-    startingPrice: 999,
+    startingPrice: videoEditingStartingPrice,
     priceUnit: 'video',
     icon: 'Film',
     selectionGroups: [
@@ -147,7 +200,7 @@ export const services = [
       'One revision included',
     ],
     packages: [
-      { name: 'Single short video', price: 999, detail: 'One edited short-form video' },
+      { name: 'Single short video', price: videoEditingStartingPrice, detail: 'One edited short-form video' },
       { name: 'Monthly content pack', price: null, detail: 'A monthly plan scoped to your content needs' },
     ],
   },
