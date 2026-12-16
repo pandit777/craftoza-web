@@ -76,6 +76,16 @@ export default function Assistant({ services = [], whatsappUrl }) {
   }, [isOpen, messages])
 
   useEffect(() => {
+    const openFromAssistantLink = () => {
+      if (window.location.hash === '#ai-assistant') setIsOpen(true)
+    }
+
+    openFromAssistantLink()
+    window.addEventListener('hashchange', openFromAssistantLink)
+    return () => window.removeEventListener('hashchange', openFromAssistantLink)
+  }, [])
+
+  useEffect(() => {
     if (!isOpen) return undefined
 
     const viewport = window.visualViewport
@@ -603,7 +613,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
   }
 
   return (
-    <div ref={widgetRef} className={`assistant-widget ${isOpen ? 'assistant-widget-open' : ''}`}>
+    <div id="ai-assistant" ref={widgetRef} className={`assistant-widget ${isOpen ? 'assistant-widget-open' : ''}`}>
       {isOpen && (
         <section className="assistant-panel" aria-label="Craftoza quick assistant">
           <div className="assistant-header">

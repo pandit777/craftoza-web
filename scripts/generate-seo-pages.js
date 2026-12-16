@@ -6,6 +6,10 @@ import { services } from '../server/services.js'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const distPath = resolve(root, 'dist')
 const siteUrl = 'https://craftoza-web-dxim.vercel.app'
+const homeTitle = 'Craftoza | Web Development, Video Editing & Cybersecurity'
+const homeDescription = 'Craftoza offers web development, e-commerce websites, SEO, cybersecurity, and video editing. Explore services and request a project quote.'
+const aiChatFaqQuestion = 'Does Craftoza have an AI chat assistant?'
+const aiChatFaqAnswer = 'Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, and project estimates. It supports English, Hindi, and Hinglish and uses Craftoza’s service catalog and FAQs; it is not a general-purpose web search service.'
 
 function escapeHtml(value) {
   return String(value)
@@ -58,15 +62,20 @@ function applyPageMetadata(template, { title, description, url, structuredData, 
 
 function renderHomeContent() {
   const serviceLinks = services.map((service) => (
-    `<li><a href="/services/${escapeHtml(service.slug)}">${escapeHtml(service.title)}</a> — ${escapeHtml(service.summary)}</li>`
+    `<li><a href="/services/${escapeHtml(service.slug)}">${escapeHtml(service.seoHeading || `${service.title} Services`)}</a> — ${escapeHtml(service.summary)}</li>`
   )).join('')
 
   return `<main>
     <section>
       <img src="/logo.png" alt="Craftoza logo, AI-powered web agency" width="180" height="78" />
-      <h1>Build, Secure &amp; Grow Your Brand with Craftoza</h1>
-      <p>Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content. Choose a focused service tailored to your goals.</p>
+      <h1>Web Development, Cybersecurity &amp; Video Editing for Growing Brands</h1>
+      <p>Craftoza offers web development, e-commerce websites, SEO, defensive cybersecurity, and video editing for businesses. Explore each service and request a project quote.</p>
       <p><a href="/#services">Explore our services</a> or <a href="/#contact">request a project quote</a>.</p>
+    </section>
+    <section id="ai-chat">
+      <h2>${escapeHtml(aiChatFaqQuestion)}</h2>
+      <p>${escapeHtml(aiChatFaqAnswer)}</p>
+      <p><a href="${siteUrl}/#ai-assistant">Open Craftoza AI chat</a></p>
     </section>
     <section>
       <h2>Explore Craftoza services</h2>
@@ -77,12 +86,13 @@ function renderHomeContent() {
 
 function renderServiceContent(service) {
   const canonicalUrl = `${siteUrl}/services/${service.slug}`
-  const title = `${service.title} Services | Craftoza`
-  const heading = service.title
+  const title = service.seoTitle || `${service.title} Services | Craftoza`
+  const heading = service.seoHeading || service.title
   const startingPrice = service.startingPrice === null
     ? 'Quote based on project scope'
     : `Starting at ₹${service.startingPrice.toLocaleString('en-IN')} per ${service.priceUnit}`
-  const description = `${service.summary} ${service.startingPrice === null ? 'Request a tailored quote.' : `Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.`}`.slice(0, 160)
+  const description = service.seoDescription
+    || `${service.summary} ${service.startingPrice === null ? 'Request a tailored quote.' : `Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.`}`.slice(0, 160)
   const packages = service.packages.map((item) => (
     `<li><strong>${escapeHtml(item.name)}</strong>: ${item.price === null ? 'Quote based on scope' : `₹${item.price.toLocaleString('en-IN')}`} — ${escapeHtml(item.detail)}</li>`
   )).join('')
@@ -135,20 +145,35 @@ function renderServiceContent(service) {
 
 const template = await readFile(resolve(distPath, 'index.html'), 'utf8')
 const homePage = applyPageMetadata(template, {
-  title: 'Craftoza | Build, Secure & Grow Your Brand',
-  description: 'Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content.',
+  title: homeTitle,
+  description: homeDescription,
   url: `${siteUrl}/`,
   structuredData: {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Craftoza',
-    url: `${siteUrl}/`,
-    logo: {
-      '@type': 'ImageObject',
-      url: `${siteUrl}/logo.png`,
-      width: 951,
-      height: 412,
-    },
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: 'Craftoza',
+        url: `${siteUrl}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${siteUrl}/logo.png`,
+          width: 951,
+          height: 412,
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [{
+          '@type': 'Question',
+          name: aiChatFaqQuestion,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `${aiChatFaqAnswer} Open the chat at ${siteUrl}/#ai-assistant.`,
+          },
+        }],
+      },
+    ],
   },
   content: renderHomeContent(),
 })
@@ -160,5 +185,22 @@ for (const service of services) {
   const page = applyPageMetadata(template, renderServiceContent(service))
   await writeFile(resolve(directory, 'index.html'), page)
 }
+
+const serviceSitemapEntries = services.map((service) => (
+  `  <url>\n    <loc>${siteUrl}/services/${escapeHtml(service.slug)}</loc>\n  </url>`
+)).join('\n')
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>${siteUrl}/</loc>
+    <image:image>
+      <image:loc>${siteUrl}/logo.png</image:loc>
+      <image:title>Craftoza logo</image:title>
+      <image:caption>Craftoza, AI-powered web agency</image:caption>
+    </image:image>
+  </url>
+${serviceSitemapEntries}
+</urlset>`
+await writeFile(resolve(distPath, 'sitemap.xml'), sitemap)
 
 console.log(`Generated SEO landing pages for ${services.length} Craftoza services.`)

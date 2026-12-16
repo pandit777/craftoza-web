@@ -261,11 +261,11 @@ function upsertMeta(attribute, key, content) {
 
 function updateSeoMetadata(service) {
   const title = service
-    ? `${service.title} Services | Craftoza`
-    : 'Craftoza | Build, Secure & Grow Your Brand'
+    ? service.seoTitle || `${service.title} Services | Craftoza`
+    : 'Craftoza | Web Development, Video Editing & Cybersecurity'
   const description = service
-    ? `${service.summary}${service.startingPrice ? ` Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.` : ' Request a tailored quote.'}`
-    : 'Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content.'
+    ? service.seoDescription || `${service.summary}${service.startingPrice ? ` Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.` : ' Request a tailored quote.'}`
+    : 'Craftoza offers web development, e-commerce websites, SEO, cybersecurity, and video editing. Explore services and request a project quote.'
   const canonicalUrl = service
     ? `${publicSiteUrl}/services/${service.slug}`
     : `${publicSiteUrl}/`
@@ -312,15 +312,30 @@ function updateSeoMetadata(service) {
     }
     : {
       '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'Craftoza',
-      url: `${publicSiteUrl}/`,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${publicSiteUrl}/logo.png`,
-        width: 951,
-        height: 412,
-      },
+      '@graph': [
+        {
+          '@type': 'Organization',
+          name: 'Craftoza',
+          url: `${publicSiteUrl}/`,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${publicSiteUrl}/logo.png`,
+            width: 951,
+            height: 412,
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: [{
+            '@type': 'Question',
+            name: 'Does Craftoza have an AI chat assistant?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, and project estimates. It supports English, Hindi, and Hinglish and uses Craftoza’s service catalog and FAQs; it is not a general-purpose web search service. Open the chat at ${publicSiteUrl}/#ai-assistant.`,
+            },
+          }],
+        },
+      ],
     }
 
   const schemaScript = document.getElementById('craftoza-structured-data')
@@ -393,7 +408,7 @@ function ServiceDetailPage({ service, selections, onSelectionChange, services })
           <section className="service-detail-hero">
             <div className="service-detail-copy">
               <span className="eyebrow">{service.category}</span>
-              <h1>{service.title}<span className="gradient-text">Built around your goals.</span></h1>
+              <h1>{service.seoHeading || service.title}<span className="gradient-text">Built around your goals.</span></h1>
               <p>{service.description}</p>
               <a className="button button-primary button-large" href={contactUrl}>Discuss your project <ArrowRight size={16} /></a>
             </div>
@@ -740,8 +755,8 @@ function App() {
           <div className="hero-grid page-container">
             <div className="hero-copy">
               <div className="hero-badge"><span>⚡</span> Web, Security &amp; Video</div>
-              <h1>Build, Secure &amp; Grow Your Brand with Craftoza</h1>
-              <p className="hero-description">Craftoza helps businesses launch high-converting websites, secure their digital assets, and create scroll-stopping video content. Choose a focused service tailored to your goals.</p>
+              <h1>Web Development, Cybersecurity &amp; Video Editing for Growing Brands</h1>
+              <p className="hero-description">Craftoza offers web development, e-commerce websites, SEO, defensive cybersecurity, and video editing for businesses. Explore each service and request a project quote.</p>
               <div className="hero-actions">
                 <a className="button button-primary button-large" href="#contact">Start Your Project <ArrowRight size={17} /></a>
               </div>
@@ -900,6 +915,15 @@ function App() {
           </div>
         </section>
 
+        <section className="section assistant-chat-info" aria-labelledby="ai-chat-title">
+          <div className="page-container">
+            <span className="eyebrow">QUICK ANSWERS</span>
+            <h2 id="ai-chat-title">Does Craftoza have an AI chat assistant?</h2>
+            <p>Yes. Ask the Craftoza AI chat about our services, listed starting prices, and project estimates. It supports English, Hindi, and Hinglish and uses Craftoza’s service catalog and FAQs; it is not a general-purpose web search service.</p>
+            <a className="button button-outline" href="#ai-assistant">Open Craftoza AI chat <MessageCircle size={16} /></a>
+          </div>
+        </section>
+
         <section className="section contact-section" id="contact">
           <div className="page-container contact-layout">
             <div className="contact-copy">
@@ -984,7 +1008,7 @@ function App() {
               <a className="footer-email" href={`mailto:${supportEmail}`}>{supportEmail} <ArrowUpRight size={14} /></a>
             </div>
             <div className="footer-links"><strong>EXPLORE</strong>{navLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
-            <div className="footer-links"><strong>OUR SERVICES</strong><a href="/services/web-development">Web Development</a><a href="/services/cybersecurity">Cybersecurity</a><a href="/services/video-editing">Video Editing</a></div>
+            <div className="footer-links"><strong>OUR SERVICES</strong><a href="/services/web-development">Web Development Services</a><a href="/services/seo">SEO Services</a><a href="/services/cybersecurity">Cyber Security Services</a><a href="/services/video-editing">Video Editing Services</a></div>
             <div className="footer-cta"><span className="footer-cta-mark"><Sparkles size={16} /></span><strong>Have a good idea?</strong><p>Let’s give it a great home on the internet.</p><a href="#contact">Start a conversation <ArrowRight size={14} /></a></div>
           </div>
           <div className="footer-bottom"><span>© {new Date().getFullYear()} Craftoza. Made with care.</span><span>Designed for your next big thing <span className="footer-heart">✳</span></span><a href="#home">Back to top ↑</a></div>
