@@ -504,7 +504,7 @@ function DashboardPreview() {
 function ProjectArtwork({ project }) {
   const Icon = projectIcons[project.icon] || Globe
   return (
-    <div className={`project-art ${project.className}`}>
+    <div className={`project-art ${project.className} ${project.livePreview ? 'project-art-live' : ''}`}>
       {project.livePreview ? (
         <div className="project-live-preview">
           <iframe
