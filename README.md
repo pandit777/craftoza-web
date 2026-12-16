@@ -29,9 +29,12 @@ The production build generates crawlable HTML for the homepage and each service 
 - `GET /api/health` — API readiness
 - `GET /api/services` — service catalog and packages
 - `GET /api/services/:slug` — service details and pricing
+- `GET /api/portfolio` — public availability checks for portfolio sites
 - `POST /api/leads` — validate and save an inquiry and its project selections
 
 Lead requests use JSON fields `name`, `whatsapp`, `service` (service slug), `budget`, `message`, and `selections`. The API validates selections against the chosen service. SQLite stores inquiries and their selections in `server/data/craftoza.sqlite`, which is ignored by Git. Service descriptions, selection options, and starting rates are seeded from `server/services.js` at startup.
+
+Portfolio entries and URLs are maintained in `server/portfolio.js`. The homepage polls `/api/portfolio` every two minutes and hides projects whose public URL does not return a successful HTML response. This checks website availability, not the hosting provider's billing or subscription state.
 
 ## Craftoza assistant
 

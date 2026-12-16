@@ -8,6 +8,7 @@ import { Buffer } from 'node:buffer'
 import { DatabaseSync } from 'node:sqlite'
 import process from 'node:process'
 import { services } from './services.js'
+import { checkPortfolioAvailability } from './portfolio-health.js'
 import { createSheetLead, HttpError, requiredText, validateSelections } from './lead-utils.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -216,8 +217,11 @@ async function retryUnsentLeads() {
   console.log(`Google Sheets retry complete: ${synced} synced, ${failed} still pending.`)
 }
 
-function sendJson(response, status, data) {
-  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
+function sendJson(response, status, data, headers = {}) {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...headers,
+  })
   response.end(JSON.stringify(data))
 }
 
@@ -293,6 +297,14 @@ const server = createServer(async (request, response) => {
 
     if (request.method === 'GET' && pathname === '/api/health') {
       sendJson(response, 200, { status: 'ok', sheetSyncConfigured: Boolean(sheetsWebhookUrl && sheetsWebhookToken) })
+      return
+    }
+
+    if (request.method === 'GET' && pathname === '/api/portfolio') {
+      const projects = await checkPortfolioAvailability()
+      sendJson(response, 200, { projects }, {
+        'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=30',
+      })
       return
     }
 

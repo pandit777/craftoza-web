@@ -28,6 +28,7 @@ import { apiRequest } from './api.js'
 import Assistant from './Assistant.jsx'
 import { supportEmail, supportWhatsAppUrl } from './contact-details.js'
 import { services as serviceCatalog } from '../server/services.js'
+import { portfolioProjects as projects } from '../server/portfolio.js'
 
 const emptyFormValues = {
   name: '',
@@ -53,6 +54,7 @@ const platforms = [
 ]
 
 const serviceIcons = { BarChart3, Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Store, Zap }
+const projectIcons = { Layers3, ShoppingBag }
 
 const advantages = [
   {
@@ -98,39 +100,6 @@ const steps = [
     number: '04',
     title: 'Launch & support',
     description: 'Go live with confidence, then keep growing with our support.',
-  },
-]
-
-const projects = [
-  {
-    name: 'VELQRA',
-    category: 'BOTANICAL SKINCARE E-COMMERCE',
-    description: 'An India-focused botanical skincare and beauty storefront, built to make product discovery straightforward. Shoppers can explore product information, use a secure checkout, and find delivery support and customer policies in one polished online experience.',
-    className: 'velqra-art',
-    icon: ShoppingBag,
-    domain: 'velqra.co',
-    previewEyebrow: 'BOTANICAL BEAUTY & SKINCARE',
-    previewTitle: 'Care that feels close to nature.',
-    previewDescription: 'Explore skincare and beauty essentials.',
-    previewAction: 'SHOP THE COLLECTION',
-    artCaption: 'A botanical beauty storefront',
-    href: 'https://velqra.co',
-    metric: 'Product discovery, checkout & customer support',
-  },
-  {
-    name: 'ExamSaarthi',
-    category: 'EDUCATION & EXAM PREPARATION',
-    description: 'An education-focused website for learners preparing for exams. Its student-first direction brings exam-related guidance and preparation information into a clear, approachable online destination, helping visitors find relevant next steps.',
-    className: 'examsaarthi-art',
-    icon: Layers3,
-    domain: 'examsaarthi.com',
-    previewEyebrow: 'LEARN. PREPARE. MOVE AHEAD.',
-    previewTitle: 'Your companion for exam prep.',
-    previewDescription: 'A clearer path for every learner.',
-    previewAction: 'EXPLORE EXAM GUIDANCE',
-    artCaption: 'A student-first learning experience',
-    href: 'https://examsaarthi.com',
-    metric: 'A focused destination for exam guidance',
   },
 ]
 
@@ -533,22 +502,59 @@ function DashboardPreview() {
 }
 
 function ProjectArtwork({ project }) {
-  const Icon = project.icon
+  const Icon = projectIcons[project.icon] || Globe
   return (
     <div className={`project-art ${project.className}`}>
-      <div className="art-browser">
-        <div className="art-browser-bar"><span /><span /><span /><i>{project.domain}</i></div>
-        <div className="art-canvas">
-          <div className="showcase-preview">
-            <span>{project.previewEyebrow}</span>
-            <strong>{project.previewTitle}</strong>
-            <p>{project.previewDescription}</p>
-            <b>{project.previewAction} <ArrowRight size={11} /></b>
-          </div>
-          <div className="showcase-mark"><Icon size={34} strokeWidth={1.5} /></div>
+      {project.livePreview ? (
+        <div className="project-live-preview">
+          <iframe
+            src={project.href}
+            title={`${project.name} live website preview`}
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            sandbox="allow-scripts allow-same-origin"
+            aria-hidden="true"
+            tabIndex="-1"
+          />
+          <a
+            className="project-live-preview-link"
+            href={project.href}
+            rel="noopener noreferrer"
+            target="_blank"
+            aria-label={`Open ${project.name} website in a new tab`}
+          >
+            <span>Click to explore {project.name} <ArrowUpRight size={14} /></span>
+          </a>
         </div>
-      </div>
-      <div className="art-label"><span><Icon size={15} /> {project.artCaption}</span><ArrowUpRight size={17} /></div>
+      ) : (
+        <div className="art-browser">
+          <div className="art-browser-bar"><span /><span /><span /><i>{project.domain}</i></div>
+          <div className="art-canvas">
+            <div className="showcase-preview">
+              <span>{project.previewEyebrow}</span>
+              <strong>{project.previewTitle}</strong>
+              <p>{project.previewDescription}</p>
+              <b>{project.previewAction} <ArrowRight size={11} /></b>
+            </div>
+            <div className="showcase-mark"><Icon size={34} strokeWidth={1.5} /></div>
+          </div>
+          <a
+            className="project-live-preview-link"
+            href={project.href}
+            rel="noopener noreferrer"
+            target="_blank"
+            aria-label={`Open ${project.name} website in a new tab`}
+          >
+            <span>Visit {project.name} <ArrowUpRight size={14} /></span>
+          </a>
+        </div>
+      )}
+      {!project.livePreview && (
+        <div className={`art-label ${project.previewStatus ? 'art-label-unavailable' : ''}`}>
+          <span><Icon size={15} /> {project.previewStatus || project.artCaption}</span>
+          <ArrowUpRight size={17} />
+        </div>
+      )}
     </div>
   )
 }
@@ -562,6 +568,8 @@ function App() {
   const [selections, setSelections] = useState(readInitialSelections)
   const [services, setServices] = useState(serviceCatalog)
   const [servicesError, setServicesError] = useState('')
+  const [unavailableProjectSlugs, setUnavailableProjectSlugs] = useState([])
+  const [portfolioCheckError, setPortfolioCheckError] = useState('')
   const [serviceDetails, setServiceDetails] = useState(null)
   const [serviceDetailsError, setServiceDetailsError] = useState('')
   const [serviceDetailsLoading, setServiceDetailsLoading] = useState(true)
@@ -584,6 +592,43 @@ function App() {
       .then(({ services: catalog }) => setServices(catalog))
       .catch((error) => setServicesError(error.message))
   }, [])
+
+  useEffect(() => {
+    if (serviceSlug) return undefined
+
+    let active = true
+    const refreshPortfolioStatus = async () => {
+      try {
+        const { projects: statuses } = await apiRequest('/api/portfolio')
+        const expectedSlugs = new Set(projects.map((project) => project.slug))
+        if (
+          !Array.isArray(statuses)
+          || statuses.length !== projects.length
+          || statuses.some((status) => (
+            !status
+            || !expectedSlugs.has(status.slug)
+            || typeof status.available !== 'boolean'
+          ))
+        ) {
+          throw new Error('Portfolio status response is invalid.')
+        }
+
+        if (active) {
+          setUnavailableProjectSlugs(statuses.filter((status) => !status.available).map((status) => status.slug))
+          setPortfolioCheckError('')
+        }
+      } catch {
+        if (active) setPortfolioCheckError('Project availability could not be checked. Some links may be temporarily unavailable.')
+      }
+    }
+
+    refreshPortfolioStatus()
+    const intervalId = window.setInterval(refreshPortfolioStatus, 120000)
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+    }
+  }, [serviceSlug])
 
   useEffect(() => {
     if (!serviceSlug) return undefined
@@ -723,6 +768,7 @@ function App() {
   const coreServices = services.filter((service) =>
     ['web-development', 'seo', 'cybersecurity', 'video-editing'].includes(service.slug),
   )
+  const activeProjects = projects.filter((project) => !unavailableProjectSlugs.includes(project.slug))
 
   return (
     <>
@@ -862,25 +908,34 @@ function App() {
                 eyebrow="SELECTED WORK"
                 title="Made to make"
                 highlight="a difference."
-                description="A glimpse at the kinds of digital experiences we love bringing to life."
+                description="Explore completed Craftoza projects, visit each live website, and see the work behind the experience."
               />
               <a className="button button-outline portfolio-link" href="#contact">Have a project in mind? <ArrowUpRight size={15} /></a>
             </div>
+            {portfolioCheckError && <p className="portfolio-check-message" role="status">{portfolioCheckError}</p>}
             <div className="projects-grid">
-              {projects.map((project) => (
+              {activeProjects.length > 0 ? activeProjects.map((project) => (
                 <article className="project-card" key={project.name}>
                   <ProjectArtwork project={project} />
                   <div className="project-copy">
                     <span className="project-category">{project.category}</span>
                     <div className="project-title-row"><h3>{project.name}</h3><span><ArrowUpRight size={16} /></span></div>
                     <p>{project.description}</p>
-                    <div className="project-metric"><Check size={14} />{project.metric}</div>
-                    <a className="project-visit" href={project.href} rel="noreferrer" target="_blank">
-                      Visit website <ArrowUpRight size={15} />
-                    </a>
+                    <div className="project-highlights">
+                      <span className="project-highlights-label">PROJECT HIGHLIGHTS</span>
+                      <ul>{project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
+                    </div>
+                    <div className="project-actions">
+                      <a className="project-visit" href={project.href} rel="noreferrer" target="_blank">
+                        Explore live project <ArrowUpRight size={15} />
+                      </a>
+                      <a className="project-inquiry" href={`/?service=${project.service}#contact`}>
+                        Discuss a similar project <ArrowRight size={14} />
+                      </a>
+                    </div>
                   </div>
                 </article>
-              ))}
+              )) : <p className="portfolio-empty-state" role="status">Our live project previews are temporarily unavailable. Please check back soon.</p>}
             </div>
           </div>
         </section>

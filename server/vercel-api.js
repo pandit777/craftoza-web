@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
 import { services } from './services.js'
+import { checkPortfolioAvailability } from './portfolio-health.js'
 import { createSheetLead, HttpError, requiredText, validateSelections } from './lead-utils.js'
 
 const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL
@@ -10,9 +11,12 @@ const maxBodyBytes = 16 * 1024
 
 class SheetSyncError extends Error {}
 
-function sendJson(response, status, data) {
+function sendJson(response, status, data, headers = {}) {
   response.statusCode = status
   response.setHeader('Content-Type', 'application/json; charset=utf-8')
+  for (const [name, value] of Object.entries(headers)) {
+    response.setHeader(name, value)
+  }
   response.end(JSON.stringify(data))
 }
 
@@ -84,6 +88,19 @@ export function getService(request, response) {
     return
   }
   sendJson(response, 200, { service })
+}
+
+export async function getPortfolioStatus(request, response) {
+  if (!allowMethod(request, response, 'GET')) return
+
+  try {
+    const projects = await checkPortfolioAvailability()
+    sendJson(response, 200, { projects }, {
+      'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=30',
+    })
+  } catch (error) {
+    handleError(response, error)
+  }
 }
 
 export async function createLead(request, response) {
