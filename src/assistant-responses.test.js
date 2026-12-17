@@ -5,6 +5,7 @@ import {
   calculateWebsiteEstimate,
   createAnswer,
   detectConversationLanguage,
+  isPosterDesignQuestion,
   isQuoteRelevant,
   isWebsiteEstimateRequest,
 } from './assistant-responses.js'
@@ -41,12 +42,22 @@ test('gives detailed service guidance, current starting prices, and scope terms'
   assert.match(answer, /Get a Free Quote/)
 })
 
-test('uses Hindi for detailed answers and states the cybersecurity authorization boundary', () => {
-  const answer = createAnswer('cybersecurity service', services, 'hi')
-  assert.match(answer, /अधिकृत systems/)
-  assert.match(answer, /अनुमति/)
-  assert.doesNotMatch(answer, /Defensive work is/)
+test('answers Android app development questions', () => {
+  const answer = createAnswer('android app development service', services, 'en')
+  assert.match(answer, /Android App Development/)
+  assert.match(answer, /₹25,000/)
   assert.doesNotMatch(createAnswer('वीडियो एडिटिंग सेवा', services, 'hi'), /Hum Reels/)
+})
+
+test('AI guides poster and invitation requests to the demo and WhatsApp team', () => {
+  assert.equal(isPosterDesignQuestion('shaadi card banana hai'), true)
+  assert.equal(isPosterDesignQuestion('school admission poster'), true)
+  assert.equal(isPosterDesignQuestion('Can I upload a photo to a wedding invitation?'), true)
+
+  const answer = createAnswer('shaadi card banana hai', services, 'hinglish')
+  assert.match(answer, /Poster Studio/)
+  assert.match(answer, /sirf isi device par preview hogi/)
+  assert.match(answer, /AI final design generate nahi karta/)
 })
 
 test('varies service answer phrasing instead of repeating an identical script', () => {
@@ -59,7 +70,7 @@ test('answers identity, developer, company, and capability questions', () => {
   assert.match(createAnswer('What is your name?', services, 'en'), /I am Craftoza AI/)
   assert.match(createAnswer('Aapko develop kisne kiya?', services, 'hinglish'), /individual developer/)
   assert.match(createAnswer('Craftoza kya hai?', services, 'hinglish'), /digital services studio/)
-  assert.match(createAnswer('आप क्या क्या कर सकते हैं?', services, 'hi'), /मैं Web Development, अलग SEO pricing/)
+  assert.match(createAnswer('आप क्या क्या कर सकते हैं?', services, 'hi'), /मैं Web Development, Android App Development/)
 })
 
 test('shares the support email and clarifies that the contact number is WhatsApp-only', () => {
@@ -142,18 +153,18 @@ test('asks for project details before guessing a web project', () => {
   assert.match(unclear, /tell me what your business sells or does/)
 })
 
-test('explains that software development is not currently available', () => {
+test('answers custom software availability questions with the listed app scope', () => {
   const english = createAnswer('Does Craftoza do software development work?', services, 'en')
-  assert.match(english, /not a standard listed Craftoza service/)
+  assert.match(english, /Web Development, Android App Development/)
   assert.match(english, /LMS projects may be scoped under Web Development/)
   assert.doesNotMatch(english, /\bSaaS\b/)
 
   const hinglish = createAnswer('Kya company software ka kam karti hai?', services, 'hinglish')
-  assert.match(hinglish, /standard listed service nahi hai/)
+  assert.match(hinglish, /Android App Development/)
   assert.match(hinglish, /LMS ko requirements ke hisaab se Web Development scope mein/)
 
   const hindi = createAnswer('क्या कंपनी सॉफ्टवेयर का काम करती है?', services, 'hi')
-  assert.match(hindi, /standard listed service नहीं है/)
+  assert.match(hindi, /Android App Development/)
   assert.match(hindi, /LMS को requirements के अनुसार Web Development के scope में/)
 })
 
@@ -200,11 +211,10 @@ test('explains that more than five website pages need a scoped quote', () => {
   assert.match(hindi, /अतिरिक्त page की fixed कीमत नहीं/)
 })
 
-test('starts a guided estimate for website projects but keeps standalone SEO and integration questions direct', () => {
+test('starts a guided estimate for website projects but keeps standalone integration questions direct', () => {
   assert.equal(isWebsiteEstimateRequest('How much does a Shopify website cost?'), true)
   assert.equal(isWebsiteEstimateRequest('I need an education website'), true)
   assert.equal(isWebsiteEstimateRequest('What would 7 pages cost?'), true)
-  assert.equal(isWebsiteEstimateRequest('What does SEO cost for my website?'), false)
   assert.equal(isWebsiteEstimateRequest('How much does Shiprocket integration cost?'), false)
 })
 
@@ -213,13 +223,12 @@ test('estimates only from catalog prices and flags extra scope without inventing
     type: 'business',
     pages: 8,
     stack: 'standard',
-    features: ['seo-setup', 'seo-monthly', 'shiprocket'],
+    features: ['shiprocket'],
   }, services)
 
   assert.equal(business.basePrice, 7999)
-  assert.equal(business.oneTimeStartingPrice, 12998)
+  assert.equal(business.oneTimeStartingPrice, 7999)
   assert.equal(business.extraPages, 3)
-  assert.equal(business.monthlySeoPrice, 9999)
   assert.deepEqual(business.unpricedFeatures, ['shiprocket'])
 
   const shopify = calculateWebsiteEstimate({
@@ -284,25 +293,6 @@ test('uses the catalog video starter price and directs exact-price questions to 
   assert.match(answer, /₹999/)
   assert.match(answer, /contact our video-editing team/)
   assert.doesNotMatch(answer, /live market|₹30/)
-})
-
-test('answers SEO requests with separate setup and monthly pricing', () => {
-  const availability = createAnswer('Kya SEO ka kaam karte ho?', services, 'hinglish')
-  assert.match(availability, /^Haan, Craftoza SEO work/)
-
-  const english = createAnswer('What are your SEO services and prices?', services, 'en')
-  assert.match(english, /provides SEO work as a separately priced service/)
-  assert.match(english, /₹4,999/)
-  assert.match(english, /₹9,999\/month/)
-  assert.match(english, /rankings, traffic and sales are not guaranteed/)
-  assert.equal(isQuoteRelevant('SEO setup quote', services), true)
-
-  const hindi = createAnswer('SEO ka alag rate kya hai?', services, 'hinglish')
-  assert.match(hindi, /₹4,999/)
-  assert.match(hindi, /₹9,999\/month/)
-
-  const seoService = services.find((service) => service.slug === 'seo')
-  assert.equal(seoService.packages.find((item) => item.name === 'Ongoing SEO support').price, 9999)
 })
 
 test('answers education website and LMS questions with relevant features and pricing', () => {

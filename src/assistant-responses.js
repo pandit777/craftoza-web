@@ -97,11 +97,10 @@ export function detectConversationLanguage(message, preference = null) {
 
 const serviceKeywords = [
   { terms: ['video', 'reel', 'reels', 'shorts', 'editing', 'edit', 'वीडियो', 'रील', 'एडिटिंग'], slugs: ['video-editing'] },
-  { terms: ['seo', 'search engine optimization', 'search engine optimisation', 'technical seo', 'on page seo'], slugs: ['seo'] },
+  { terms: ['android', 'android app', 'mobile app', 'android application', 'ऐंड्रॉइड ऐप', 'मोबाइल ऐप'], slugs: ['android-app-development'] },
   { terms: ['school website', 'college website', 'coaching website', 'institute website', 'education website', 'lms', 'student portal', 'शिक्षा वेबसाइट', 'स्कूल वेबसाइट', 'कॉलेज वेबसाइट'], slugs: ['web-development'] },
   { terms: ['ecommerce', 'e commerce', 'online store', 'shopify', 'woocommerce', 'ऑनलाइन स्टोर', 'ई कॉमर्स'], slugs: ['web-development'] },
   { terms: ['website', 'web site', 'web development', 'custom web', 'वेबसाइट', 'वेब साइट'], slugs: ['web-development'] },
-  { terms: ['cybersecurity', 'security', 'secure', 'hacking', 'साइबर सिक्योरिटी', 'सुरक्षा'], slugs: ['cybersecurity'] },
 ]
 
 function isNegatedServiceMention(message, term) {
@@ -150,10 +149,10 @@ const guidance = {
     hi: 'हम Reels/Shorts, लंबे videos, ads, tutorials और brand/event videos edit करते हैं। Brief के अनुसार captions, motion titles, sound polish, color correction और अलग-अलग platforms के versions शामिल किए जा सकते हैं। सूची में दी single-video service में एक revision शामिल है।',
     hinglish: 'Hum Reels/Shorts, long-form videos, ads, tutorials aur brand/event videos edit karte hain. Brief ke according captions, motion titles, sound polish, color correction aur platform-ready versions add ho sakte hain. Listed single-video service mein one revision included hai.',
   },
-  'cybersecurity': {
-    en: 'This is defensive work for systems you own or are authorized to manage: a scoped review, safer configuration, access-control and dependency guidance, and backup/recovery planning. Permission and exact boundaries must be confirmed before work begins.',
-    hi: 'यह सेवा केवल आपके स्वामित्व वाले या आपके द्वारा प्रबंधित करने के लिए अधिकृत systems पर defensive security के लिए है: तय दायरे में समीक्षा, सुरक्षित configuration, access-control/dependency संबंधी मार्गदर्शन और backup/recovery की योजना। काम शुरू होने से पहले अनुमति और सीमाएँ पक्की की जाती हैं।',
-    hinglish: 'Yeh sirf aapke own ya authorized systems ke liye defensive review hai—secure configuration, access-control/dependency guidance aur backup/recovery planning ke saath. Kaam se pehle permission aur exact scope confirm karna zaroori hai.',
+  'android-app-development': {
+    en: 'We develop custom Android apps with responsive interfaces, secure API integrations, login, payments, push notifications, dashboards, testing, and Play Store launch support.',
+    hi: 'हम responsive interfaces, secure API integrations, login, payments, push notifications, dashboards, testing और Play Store launch support के साथ custom Android apps बनाते हैं।',
+    hinglish: 'Hum responsive interfaces, secure API integrations, login, payments, push notifications, dashboards, testing aur Play Store launch support ke saath custom Android apps develop karte hain.',
   },
 }
 
@@ -168,10 +167,10 @@ const copy = {
     externalContact: 'I don’t have verified contact details for third-party providers. Please use that provider’s official support channel.',
     otherWebsite: 'I’m Craftoza’s AI assistant. I can help with Craftoza’s services, pricing, and project questions, but I can’t verify details or provide support for another website. Ask me anything related to Craftoza and I’ll do my best to help. What would you like assistance with?',
     unableToHelp: 'I’m sorry I wasn’t able to help with that. You can ask me another question about Craftoza, and I’ll do my best to help.',
-    company: 'Craftoza is a digital services studio offering Web Development, SEO, Cybersecurity, and Video Editing. Education websites and LMS projects are scoped under Web Development.',
-    capabilities: 'I can explain Web Development, SEO, Cybersecurity, Video Editing, and education website/LMS scopes, including listed starting prices, payment terms, and indicative timelines; compare options; and collect details for a quote. A team member confirms custom pricing and schedule after reviewing your requirements.',
+    company: 'Craftoza is a digital services studio offering Web Development, Android App Development, and Video Editing. Education websites and LMS projects are scoped under Web Development.',
+    capabilities: 'I can explain Web Development, Android App Development, Video Editing, and education website/LMS scopes, including listed starting prices, payment terms, and indicative timelines; compare options; and collect details for a quote. A team member confirms custom pricing and schedule after reviewing your requirements.',
     recommendIntro: 'Based on what you have shared, this is the closest fit:',
-    recommendAsk: 'To recommend accurately, tell me what your business sells or does, whether you need a website/e-commerce store, SEO, an education website or LMS, security hardening, or video content for Reels, YouTube, ads, or your brand story, plus your approximate budget.',
+    recommendAsk: 'To recommend accurately, tell me what your business sells or does, whether you need a website/e-commerce store, Android app, education website or LMS, or video content for Reels, YouTube, ads, or your brand story, plus your approximate budget.',
     preferenceNoted: 'Understood—I’ll leave that option out and won’t recommend it. Tell me what you are trying to build or which kind of help you need, and I’ll focus on other relevant options.',
     ecommerceRecommendation: 'If you plan to sell products online, an e-commerce store is a closer fit than a regular business website. Shopify e-commerce starts at ₹35,000; custom e-commerce starts at ₹75,000 for PHP, ₹85,000 for other stacks, and ₹1,00,000 for Node.js + React/Vite. These are starting estimates, not fixed quotes. A regular business website is a separate starter scope at ₹7,999 for up to 5 pages. Shopify vs custom should depend on your catalog, integrations, ongoing platform costs, and how you want to manage the store. How many products do you plan to sell, and which platform are you considering?',
     ecommerceDetails: `E-commerce scope can include:
@@ -189,11 +188,6 @@ Starting estimates (INR):
 - Node.js + React/Vite: ₹1,00,000+ — UI/UX ₹12,000; frontend ₹25,000; backend/API ₹25,000; database ₹8,000; payment integration ₹7,000; admin panel ₹10,000; QA/deployment ₹13,000. This option is priced higher and can be optimized for fast loading; actual speed depends on implementation, hosting and assets.
 
 The estimate increases for extra pages/layouts, larger catalogs, custom OTP/SMS, shipping-provider or inventory integrations, advanced returns, or custom workflows. SEO is separate: setup starts at ₹4,999 one-time or ongoing SEO at ₹9,999/month. Paid ad campaigns and social content are also quoted separately. Gateway, SMS, hosting, domain and platform subscription charges are separate unless the written quote says otherwise. Share the product count, platform and must-have features for a scope-based estimate; the team confirms the final quote.`,
-    seoDetails: `Yes, Craftoza provides SEO work as a separately priced service:
-- One-time SEO foundation: from ₹4,999 for a scoped technical/on-page review, metadata/headings, indexability and sitemap checks, and basic structured-data recommendations.
-- Ongoing SEO support: from ₹9,999/month for scoped keyword/content optimization, technical monitoring and progress reporting.
-
-Final pricing depends on site size, target locations, competition, content needs and agreed deliverables. Ad spend, paid tools, extensive content production and link-building are not included unless the quote explicitly lists them. SEO can improve discoverability, but rankings, traffic and sales are not guaranteed. Tell me your website URL, target location and goal for a tailored scope.`,
     shiprocketDetails: 'Yes, Shiprocket integration can be scoped for a compatible Shopify, WooCommerce, or custom store. It may connect order details, shipment creation, labels, serviceability/rates, and tracking, depending on platform support and your workflow. It is not automatically included in the base e-commerce price; the team confirms the integration price after checking your platform, Shiprocket account/API access, and required flow. Shiprocket subscription and shipping charges are separate.',
     paymentGatewayDetails: 'Yes, payment gateway setup can be added. Basic setup is covered in the e-commerce estimates (Shopify payment/shipping setup ₹5,000; custom PHP payment integration ₹5,000; Node.js + React/Vite ₹7,000). Advanced checkout, multiple gateways, subscriptions, or custom workflows may cost extra. Provider approval, supported payment methods, KYC, and transaction fees depend on the gateway; provider fees are separate. Tell me your platform and preferred provider for a scoped quote.',
     integrationDetails: 'Yes, third-party services and APIs can be integrated when the platform/provider supports them and access is available. The quote depends on the provider, platform, data flow, and testing required; subscriptions or usage fees from that provider are separate. Tell me the integration name, your platform, and what it should do.',
@@ -213,16 +207,17 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees an
     process: 'Our process is: understand your goals and requirements → agree the scope and quote → collect the 50% advance → design/build → review and test → complete payment and hand over. Timeline and revision terms are confirmed in the project scope.',
     platform: 'Yes. Shopify, Wix, WordPress/WooCommerce, or a custom build may fit, depending on the project. We recommend a platform after checking your products/content, required features, integrations, budget, and who will maintain it.',
     extraPagePrice: 'The listed starter business website is ₹7,999 for up to 5 pages. More than 5 pages are outside that starter scope, and the catalog does not list a fixed per-page rate. The quote depends on the total page count, whether pages need unique layouts, and any added content or features such as forms and integrations. Tell us how many pages you need and which ones are unique, and the team can prepare an exact quote.',
-    time: 'A simple website may take about 5–10 days. Video turnaround depends on footage length and edit requirements. Cybersecurity timelines depend on the systems and authorized scope. We confirm a realistic schedule after reviewing the scope; these are estimates, not a guaranteed deadline.',
-    softwareAvailability: 'Custom standalone software development is not a standard listed Craftoza service. Craftoza offers Web Development, SEO, Cybersecurity, and Video Editing; education websites and LMS projects may be scoped under Web Development. Any custom app scope depends on team capacity and requirements.',
+    time: 'A simple website may take about 5–10 days. Android app timelines depend on features and integrations. Video turnaround depends on footage length and edit requirements. We confirm a realistic schedule after reviewing the scope; these are estimates, not a guaranteed deadline.',
+    softwareAvailability: 'Craftoza offers Web Development, Android App Development, and Video Editing. Education websites and LMS projects may be scoped under Web Development. Custom software scope depends on requirements and team capacity.',
     revision: 'One revision is listed for the single video and single graphic offerings. For other services, the number of review rounds and what counts as a revision should be agreed in the quote before work begins.',
     hosting: 'Domain, hosting, paid platform plans, third-party subscriptions, ad spend, and paid licenses are not specified as included in every package. Please ask us to list any such costs explicitly in your quote before approving it.',
     generic: 'I can help with Craftoza services, starting prices, scope, timelines, payment terms, and the project process. Tell me what you are planning to build and any key features or deadline.',
-    serviceList: 'Craftoza offers Web Development, SEO, Cybersecurity, and Video Editing. Education websites/LMS can be scoped under Web Development. Tell me what you need and I can explain the relevant scope and starting price.',
+    serviceList: 'Craftoza offers Web Development, Android App Development, and Video Editing. Education websites/LMS can be scoped under Web Development. Tell me what you need and I can explain the relevant scope and starting price.',
+    posterDesign: 'We have demo ideas for wedding invitations, school posters, and event announcements in the Poster Studio above. You can upload a photo to preview it on this device only; the preview is not a finished AI-generated design. Tell us your wording, colors, and photo on WhatsApp, and our team can discuss a custom design.',
     priceIntro: 'Current listed starting prices',
     videoContactNote: 'For an exact professional editing price, please contact our video-editing team with the video length, footage, and deliverables.',
-    unpriced: 'Paid digital marketing campaigns, redesign, and cybersecurity are quoted after the scope is reviewed.',
-    securityNote: 'Cybersecurity work is limited to systems you own or are authorized to manage.',
+    unpriced: 'Custom redesign and custom app features are quoted after the scope is reviewed.',
+    securityNote: '',
     results: 'No ranking, sales, or other business result is guaranteed. We can define the work, channels, reporting, and measurable goals in the agreed scope.',
   },
   hi: {
@@ -235,10 +230,10 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees an
     externalContact: 'Third-party providers के verified contact details मेरे पास नहीं हैं। कृपया उस provider के official support channel का उपयोग करें।',
     otherWebsite: 'मैं Craftoza का AI assistant हूँ। मैं Craftoza की services, pricing और project questions में मदद कर सकता हूँ, लेकिन किसी दूसरी website की जानकारी verify या उसका support नहीं दे सकता। Craftoza से जुड़ा कोई भी सवाल पूछें—मैं मदद करने की पूरी कोशिश करूँगा। आपको किस चीज़ में मदद चाहिए?',
     unableToHelp: 'मुझे खेद है कि मैं इस बार आपकी मदद नहीं कर पाया। आप मुझसे Craftoza से जुड़ा कोई और सवाल पूछ सकते हैं; मैं पूरी कोशिश करूँगा।',
-    company: 'Craftoza एक digital services studio है जो Web Development, SEO, Cybersecurity और Video Editing देता है। Education websites और LMS projects Web Development के scope में आते हैं।',
-    capabilities: 'मैं Web Development, अलग SEO pricing, Cybersecurity, Video Editing और education website/LMS के scope व शुरुआती कीमतें बता सकता हूँ; options compare करने और quote के लिए details जुटाने में मदद कर सकता हूँ। Requirements देखने के बाद team custom कीमत और schedule confirm करेगी।',
+    company: 'Craftoza एक digital services studio है जो Web Development, Android App Development और Video Editing देता है। Education websites और LMS projects Web Development के scope में आते हैं।',
+    capabilities: 'मैं Web Development, Android App Development, Video Editing और education website/LMS के scope व शुरुआती कीमतें बता सकता हूँ; options compare करने और quote के लिए details जुटाने में मदद कर सकता हूँ। Requirements देखने के बाद team custom कीमत और schedule confirm करेगी।',
     recommendIntro: 'आपकी बताई जानकारी के आधार पर यह सेवा सबसे उपयुक्त लगती है:',
-    recommendAsk: 'सही सुझाव देने के लिए बताइए आपको website/e-commerce store, SEO, education website/LMS, security review/hardening या Reels, YouTube, ads के लिए video editing चाहिए। अनुमानित budget भी बताएँ।',
+    recommendAsk: 'सही सुझाव देने के लिए बताइए आपको website/e-commerce store, Android app, education website/LMS या Reels, YouTube, ads के लिए video editing चाहिए। अनुमानित budget भी बताएँ।',
     preferenceNoted: 'समझ गया—मैं उस विकल्प को छोड़ दूँगा और आगे उसका सुझाव नहीं दूँगा। बताइए आप किस तरह का काम करना चाहते हैं; मैं बाकी उपयुक्त विकल्पों पर ध्यान दूँगा।',
     ecommerceRecommendation: 'अगर आप products online बेचना चाहते हैं, तो सामान्य business website की जगह e-commerce store ज़्यादा उपयुक्त है। Shopify e-commerce ₹35,000 से, PHP पर custom e-commerce ₹75,000 से, दूसरे custom stacks ₹85,000 से और Node.js + React/Vite पर ₹1,00,000 से शुरू होने का अनुमान है। ये शुरुआती estimates हैं, final quote नहीं। सामान्य business website अलग starter scope है: ₹7,999 में 5 तक pages। Shopify या custom का चुनाव catalog, integrations, आगे के platform खर्च और आप store कैसे manage करना चाहते हैं—इन बातों पर निर्भर करेगा। कितने products होंगे और कौन-सा platform सोच रहे हैं?',
     ecommerceDetails: `E-commerce में ये features scope के अनुसार शामिल हो सकते हैं:
@@ -256,11 +251,6 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees an
 - Node.js + React/Vite: ₹1,00,000+ — UI/UX ₹12,000; frontend ₹25,000; backend/API ₹25,000; database ₹8,000; payment integration ₹7,000; admin panel ₹10,000; QA/deployment ₹13,000। इसकी कीमत अधिक है और इसे fast loading के लिए optimize किया जा सकता है; वास्तविक speed implementation, hosting और assets पर निर्भर करती है।
 
 अतिरिक्त pages/layouts, बड़ा catalog, custom OTP/SMS, shipping/inventory integrations, advanced returns या custom workflows से estimate बढ़ेगा। SEO अलग है: setup ₹4,999 one-time से या ongoing SEO ₹9,999/month से। Paid ads और social content का quote भी अलग होगा। Gateway, SMS, hosting, domain और platform subscription charges अलग हैं, जब तक written quote में शामिल न हों। Products की संख्या, platform और ज़रूरी features बताएँ; team scope देखकर final quote confirm करेगी।`,
-    seoDetails: `हाँ, Craftoza SEO work अलग service के रूप में करता है:
-- One-time SEO foundation: ₹4,999 से — scoped technical/on-page review, metadata/headings, indexability और sitemap checks, basic structured-data recommendations.
-- Ongoing SEO support: ₹9,999/month से — agreed scope के अनुसार keyword/content optimization, technical monitoring और progress report.
-
-Final price website size, target location, competition, content needs और agreed deliverables पर निर्भर करेगी। Ad spend, paid tools, बड़ी मात्रा में content production और link-building शामिल नहीं हैं, जब तक quote में साफ़ न लिखा हो। SEO discoverability बेहतर कर सकता है, लेकिन ranking, traffic या sales की guarantee नहीं है। Tailored scope के लिए website URL, target location और goal बताएँ।`,
     shiprocketDetails: 'हाँ, compatible Shopify, WooCommerce या custom store के लिए Shiprocket integration scope किया जा सकता है। Platform और workflow के अनुसार order sync, shipment creation, labels, serviceability/rates और tracking जोड़े जा सकते हैं। यह base e-commerce price में अपने-आप शामिल नहीं है; platform, Shiprocket account/API access और required flow देखकर team integration price confirm करेगी। Shiprocket subscription और shipping charges अलग हैं।',
     paymentGatewayDetails: 'हाँ, payment gateway setup जोड़ा जा सकता है। Basic setup e-commerce estimates में शामिल है (Shopify payment/shipping setup ₹5,000; custom PHP payment integration ₹5,000; Node.js + React/Vite ₹7,000)। Advanced checkout, multiple gateways, subscriptions या custom workflows का खर्च बढ़ सकता है। Gateway approval, supported payment methods, KYC और transaction fees provider पर निर्भर हैं; provider fees अलग हैं। Platform और पसंदीदा provider बताएँ, team scoped quote देगी।',
     integrationDetails: 'हाँ, platform/provider support और access उपलब्ध होने पर third-party services और APIs integrate किए जा सकते हैं। Quote provider, platform, data flow और required testing पर निर्भर करेगा; provider subscription/usage fees अलग होंगी। Integration का नाम, platform और अपेक्षित काम बताएँ।',
@@ -280,16 +270,17 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees �
     process: 'काम के चरण: आपके लक्ष्य और ज़रूरतें समझना → काम का दायरा और quote तय करना → 50% अग्रिम → design/development → समीक्षा और testing → बाकी भुगतान और handover। समय-सीमा और revisions की शर्तें project scope में तय होंगी।',
     platform: 'हाँ। काम के अनुसार Shopify, Wix, WordPress/WooCommerce या custom build सही हो सकता है। सुझाव देने से पहले हम आपके products/content, ज़रूरी features, integrations, budget और आगे maintenance कौन करेगा—यह समझेंगे।',
     extraPagePrice: 'सूचीबद्ध starter business website ₹7,999 से शुरू होती है और इसमें 5 तक pages हैं। 5 से अधिक pages इस starter scope से बाहर हैं; catalog में हर अतिरिक्त page की fixed कीमत नहीं दी गई है। कुल pages, अलग-अलग layouts, content और forms/integrations जैसे features के अनुसार quote तय होगा। कितने pages चाहिए और उनमें से कितने अलग design वाले होंगे, यह बताएँ—team exact quote देगी।',
-    time: 'एक साधारण website में लगभग 5–10 दिन लग सकते हैं। Video delivery footage की लंबाई और editing की ज़रूरतों पर निर्भर है। Cybersecurity का समय systems और authorized scope पर निर्भर करता है। Scope देखकर realistic schedule बताया जाएगा; यह अनुमान है, guaranteed deadline नहीं।',
-    softwareAvailability: 'Custom standalone software development Craftoza की standard listed service नहीं है। Craftoza Web Development, SEO, Cybersecurity और Video Editing देता है; education websites/LMS को requirements के अनुसार Web Development के scope में रखा जा सकता है। Custom app का scope team capacity और requirements पर निर्भर करेगा।',
+    time: 'एक साधारण website में लगभग 5–10 दिन लग सकते हैं। Android app का समय features और integrations पर निर्भर है। Video delivery footage की लंबाई और editing की ज़रूरतों पर निर्भर है। Scope देखकर realistic schedule बताया जाएगा; यह अनुमान है, guaranteed deadline नहीं।',
+    softwareAvailability: 'Craftoza Web Development, Android App Development और Video Editing देता है। education websites/LMS को requirements के अनुसार Web Development के scope में रखा जा सकता है। Custom app का scope team capacity और requirements पर निर्भर करेगा।',
     revision: 'Single video और single graphic सेवाओं में एक revision शामिल है। दूसरी सेवाओं के लिए review rounds और revision में क्या शामिल होगा, यह काम शुरू होने से पहले quote में तय कर लें।',
     hosting: 'हर package में domain, hosting, paid platform plans, third-party subscriptions, ad spend या paid licenses शामिल हैं या नहीं—यह पहले से तय नहीं है। Quote मंज़ूर करने से पहले इन संभावित खर्चों की स्पष्ट जानकारी लें।',
     generic: 'मैं Craftoza की सेवाओं, शुरुआती कीमत, काम के दायरे, समय, भुगतान की शर्तों और काम करने के तरीके के बारे में बता सकता हूँ। आप क्या बनवाना चाहते हैं और उसमें कौन-से ज़रूरी features या deadline हैं?',
-    serviceList: 'Craftoza Web Development, SEO, Cybersecurity और Video Editing देता है। Education websites/LMS को Web Development के scope में बना सकते हैं। बताइए आपको क्या चाहिए, मैं उसी service का scope और शुरुआती कीमत बताऊँगा।',
+    serviceList: 'Craftoza Web Development, Android App Development और Video Editing देता है। Education websites/LMS को Web Development के scope में बना सकते हैं। बताइए आपको क्या चाहिए, मैं उसी service का scope और शुरुआती कीमत बताऊँगा।',
+    posterDesign: 'ऊपर Poster Studio में शादी के निमंत्रण, स्कूल पोस्टर और इवेंट अनाउंसमेंट के demo ideas देखें। फोटो जोड़ने पर वह सिर्फ इसी device पर preview होगी; AI final design generate नहीं करता। अपना text, पसंदीदा रंग और photo WhatsApp पर भेजें—हमारी team custom design पर बात करेगी।',
     priceIntro: 'मौजूदा सूची में शुरुआती कीमतें',
     videoContactNote: 'Professional editing की exact कीमत के लिए video की लंबाई, footage और deliverables के साथ हमारी video-editing team से संपर्क करें।',
-    unpriced: 'Paid digital marketing campaigns, redesign और cybersecurity की कीमत काम का दायरा देखने के बाद तय होती है।',
-    securityNote: 'Cybersecurity का काम केवल आपके अपने या आपके द्वारा अधिकृत systems तक सीमित है।',
+    unpriced: 'Custom redesign और custom app features की कीमत काम का दायरा देखने के बाद तय होती है।',
+    securityNote: '',
     results: 'Ranking, sales या किसी business result की guarantee नहीं दी जाती। काम, channels, reporting और मापने योग्य goals को तय scope में स्पष्ट किया जा सकता है।',
   },
   hinglish: {
@@ -302,10 +293,10 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees �
     externalContact: 'Third-party providers ke verified contact details mere paas nahi hain. Please us provider ka official support channel use karein.',
     otherWebsite: 'Main Craftoza ka AI assistant hoon. Main Craftoza ki services, pricing aur project questions mein help kar sakta hoon, lekin kisi aur website ki details verify ya uska support nahi de sakta. Craftoza se related koi bhi sawal poochhein—main poori koshish karunga. Aapko kis cheez mein help chahiye?',
     unableToHelp: 'Mujhe khed hai ki main is baar aapki help nahi kar paya. Aap mujhse Craftoza se related koi aur question pooch sakte hain; main poori koshish karunga.',
-    company: 'Craftoza ek digital services studio hai jo Web Development, SEO, Cybersecurity aur Video Editing offer karta hai. Education websites aur LMS projects Web Development scope mein aate hain.',
-    capabilities: 'Main Web Development, separate SEO pricing, Cybersecurity, Video Editing aur education website/LMS scope aur starting prices explain kar sakta hoon; options compare karne aur quote details collect karne mein help karunga. Custom price aur schedule team requirements review ke baad confirm karegi.',
+    company: 'Craftoza ek digital services studio hai jo Web Development, Android App Development aur Video Editing offer karta hai. Education websites aur LMS projects Web Development scope mein aate hain.',
+    capabilities: 'Main Web Development, Android App Development, Video Editing aur education website/LMS scope aur starting prices explain kar sakta hoon; options compare karne aur quote details collect karne mein help karunga. Custom price aur schedule team requirements review ke baad confirm karegi.',
     recommendIntro: 'Aapki details ke hisaab se yeh service sabse suitable lagti hai:',
-    recommendAsk: 'Accurate suggestion ke liye batayein aapko website/e-commerce store, SEO, education website/LMS, security review/hardening ya Reels, YouTube, ads ke liye video editing chahiye. Approx budget bhi share karein.',
+    recommendAsk: 'Accurate suggestion ke liye batayein aapko website/e-commerce store, Android app, education website/LMS ya Reels, YouTube, ads ke liye video editing chahiye. Approx budget bhi share karein.',
     preferenceNoted: 'Samajh gaya—main us option ko hata dunga aur aage uski recommendation nahi dunga. Batayein aapko kis tarah ka kaam karwana hai; main baaki relevant options par focus karunga.',
     ecommerceRecommendation: 'Agar aap products online sell karna chahte hain, toh normal business website se e-commerce store better fit hai. Shopify e-commerce ₹35,000+, PHP custom e-commerce ₹75,000+, other custom stacks ₹85,000+, aur Node.js + React/Vite ₹1,00,000+ se start hone ka estimate hai—yeh final fixed quotes nahi hain. Normal business website alag starter scope hai: ₹7,999 mein up to 5 pages. Shopify ya custom ka choice catalog, integrations, ongoing platform costs aur aap store kaise manage karenge us par depend karega. Kitne products aur kaunsa platform plan kar rahe hain?',
     ecommerceDetails: `E-commerce scope mein yeh features aa sakte hain:
@@ -323,11 +314,6 @@ Starting estimates (INR):
 - Node.js + React/Vite: ₹1,00,000+ — UI/UX ₹12,000; frontend ₹25,000; backend/API ₹25,000; database ₹8,000; payment integration ₹7,000; admin panel ₹10,000; QA/deployment ₹13,000. Iski pricing higher hai aur ise fast loading ke liye optimize kar sakte hain; actual speed implementation, hosting aur assets par depend karti hai.
 
 Extra pages/layouts, large catalog, custom OTP/SMS, shipping/inventory integrations, advanced returns aur custom workflows se estimate badhega. SEO separate hai: setup ₹4,999 one-time se ya ongoing SEO ₹9,999/month se. Paid ads aur social content separately quote honge. Gateway, SMS, hosting, domain aur platform subscription charges alag hain unless written quote mein included hon. Products count, platform aur key features batayein; team scope ke hisaab se final quote confirm karegi.`,
-    seoDetails: `Haan, Craftoza SEO work ko separately priced service ke roop mein karta hai:
-- One-time SEO foundation: ₹4,999 se — scoped technical/on-page review, metadata/headings, indexability aur sitemap checks, basic structured-data recommendations.
-- Ongoing SEO support: ₹9,999/month se — agreed scope ke according keyword/content optimization, technical monitoring aur progress report.
-
-Final price website size, target location, competition, content needs aur agreed deliverables par depend karegi. Ad spend, paid tools, large-scale content production aur link-building included nahi hain unless quote mein clearly listed hon. SEO discoverability improve kar sakta hai, lekin ranking, traffic ya sales guarantee nahi hoti. Tailored scope ke liye website URL, target location aur goal share karein.`,
     shiprocketDetails: 'Haan, compatible Shopify, WooCommerce ya custom store ke liye Shiprocket integration scope ho sakta hai. Platform aur workflow ke hisaab se order sync, shipment creation, labels, serviceability/rates aur tracking connect kiye ja sakte hain. Yeh base e-commerce price mein automatically included nahi hai; platform, Shiprocket account/API access aur required flow check karke team integration price confirm karegi. Shiprocket subscription aur shipping charges alag hain.',
     paymentGatewayDetails: 'Haan, payment gateway setup add kiya ja sakta hai. Basic setup e-commerce estimates mein covered hai (Shopify payment/shipping setup ₹5,000; custom PHP payment integration ₹5,000; Node.js + React/Vite ₹7,000). Advanced checkout, multiple gateways, subscriptions ya custom workflows ka extra charge ho sakta hai. Provider approval, supported methods, KYC aur transaction fees gateway par depend karte hain; provider fees alag hain. Platform aur preferred provider batayein, team scoped quote degi.',
     integrationDetails: 'Haan, platform/provider support aur access available ho toh third-party services aur APIs integrate kar sakte hain. Quote provider, platform, data flow aur required testing par depend karega; provider subscription/usage fees alag hongi. Integration ka naam, platform aur expected workflow batayein.',
@@ -347,16 +333,17 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees au
     process: 'Process: aapke goals aur requirements samajhna → scope aur quote agree karna → 50% advance → design/build → review aur testing → remaining payment aur handover. Timeline aur revision terms project scope mein confirm hote hain.',
     platform: 'Haan. Project ke hisaab se Shopify, Wix, WordPress/WooCommerce ya custom build suitable ho sakta hai. Recommendation se pehle products/content, required features, integrations, budget aur maintenance kaun karega—yeh check karte hain.',
     extraPagePrice: 'Listed starter business website ₹7,999 se hai aur ismein up to 5 pages hain. 5 se zyada pages starter scope se bahar hain; catalog mein per-page extra rate fixed nahi hai. Total pages, unique layouts, content aur forms/integrations jaise features ke hisaab se quote change hoga. Kitne pages chahiye aur kitne alag layouts honge, batayein—team exact quote de sakti hai.',
-    time: 'Simple website mein around 5–10 din lag sakte hain. Video turnaround footage length aur edit requirements par depend karta hai. Cybersecurity ka timeline authorized scope aur systems par depend karega. Scope review ke baad realistic schedule confirm hoga; yeh estimate hai, guaranteed deadline nahi.',
-    softwareAvailability: 'Custom standalone software development Craftoza ki standard listed service nahi hai. Craftoza Web Development, SEO, Cybersecurity aur Video Editing offer karta hai; education websites/LMS ko requirements ke hisaab se Web Development scope mein rakh sakte hain. Custom app ka scope team capacity aur requirements par depend karega.',
+    time: 'Simple website mein around 5–10 din lag sakte hain. Android app ka timeline features aur integrations par depend karta hai. Video turnaround footage length aur edit requirements par depend karta hai. Scope review ke baad realistic schedule confirm hoga; yeh estimate hai, guaranteed deadline nahi.',
+    softwareAvailability: 'Craftoza Web Development, Android App Development aur Video Editing offer karta hai; education websites/LMS ko requirements ke hisaab se Web Development scope mein rakh sakte hain. Custom app ka scope team capacity aur requirements par depend karega.',
     revision: 'Single video aur single graphic offerings mein one revision listed hai. Baaki services ke liye review rounds aur revision ka scope quote mein work start hone se pehle agree karna chahiye.',
     hosting: 'Har package mein domain, hosting, paid platform plans, third-party subscriptions, ad spend ya paid licenses included hone ki guarantee nahi hai. Quote approve karne se pehle possible extra costs clearly confirm kar lein.',
     generic: 'Main Craftoza services, starting prices, scope, timelines, payment terms aur process explain kar sakta hoon. Aap kya build karna chahte hain aur kaunse key features ya deadline hain?',
-    serviceList: 'Craftoza Web Development, SEO, Cybersecurity aur Video Editing offer karta hai. Education websites/LMS ko Web Development scope mein bana sakte hain. Batayein aapko kya chahiye, main usi service ka scope aur starting price bataunga.',
+    serviceList: 'Craftoza Web Development, Android App Development aur Video Editing offer karta hai. Education websites/LMS ko Web Development scope mein bana sakte hain. Batayein aapko kya chahiye, main usi service ka scope aur starting price bataunga.',
+    posterDesign: 'Upar Poster Studio mein wedding invitation, school poster aur event announcement ke demo ideas dekhein. Photo add karne par woh sirf isi device par preview hogi; AI final design generate nahi karta. Apna text, pasand ke colors aur photo WhatsApp par bhejein—hamari team custom design discuss karegi.',
     priceIntro: 'Current listed starting prices',
     videoContactNote: 'Professional editing ki exact price ke liye video length, footage aur deliverables ke saath hamari video-editing team se contact karein.',
-    unpriced: 'Paid digital marketing campaigns, redesign aur cybersecurity ka quote scope review ke baad diya jata hai.',
-    securityNote: 'Cybersecurity work sirf aapke own ya authorized systems tak limited hai.',
+    unpriced: 'Custom redesign aur custom app features ka quote scope review ke baad diya jata hai.',
+    securityNote: '',
     results: 'Rankings, sales ya kisi business result ki guarantee nahi hoti. Work, channels, reporting aur measurable goals ko agreed scope mein clear kar sakte hain.',
   },
 }
@@ -385,14 +372,6 @@ function isAdditionalPageQuestion(message) {
   ])
   return Boolean(pageCount && Number(pageCount[1]) > 5)
     || (includesAny(message, ['page', 'pages', 'पेज', 'पृष्ठ']) && morePages)
-}
-
-function isSeoQuestion(message) {
-  return includesAny(message, [
-    'seo', 'search engine optimization', 'search engine optimisation',
-    'organic search', 'keyword research', 'technical seo', 'on page seo',
-    'search ranking', 'सर्च इंजन ऑप्टिमाइजेशन', 'एसईओ',
-  ])
 }
 
 function isShiprocketQuestion(message) {
@@ -436,12 +415,20 @@ function isEducationWebsiteQuestion(message) {
     || includesAny(message, ['learning management system', 'e learning platform', 'e learning website', 'admission portal', 'student portal'])
 }
 
+export function isPosterDesignQuestion(message) {
+  return includesAny(normalizeMessage(message), [
+    'poster', 'poster design', 'flyer', 'invitation', 'invite card',
+    'wedding card', 'marriage card', 'shaadi card', 'school admission poster',
+    'birthday invitation', 'शादी का कार्ड', 'शादी कार्ड', 'विवाह कार्ड',
+    'निमंत्रण कार्ड', 'पोस्टर', 'फ्लायर',
+  ])
+}
+
 export function isQuoteRelevant(message, services) {
   const normalized = normalizeMessage(message)
   const excluded = excludedServiceSlugs(normalized)
   return includesAny(normalized, ['shopify', 'wix', 'wordpress', 'woocommerce', 'platform', 'प्लेटफॉर्म', 'प्लेटफार्म'])
     || isIntegrationQuestion(normalized)
-    || (isSeoQuestion(normalized) && !excluded.has('seo'))
     || (isEducationWebsiteQuestion(normalized) && !excluded.has('web-development'))
     || matchingServiceOutsideExclusions(normalized, services, excluded).length > 0
     || isPriceQuestion(normalized)
@@ -465,10 +452,9 @@ export function isWebsiteEstimateRequest(message) {
   ]) || /\b(?:need|want)\s+(?:an?\s+)?(?:[\p{L}\p{N}]+\s+){0,2}website\b/u.test(normalized)
   const asksWebsitePrice = isPriceQuestion(normalized) && hasWebsiteProject
   const asksPagePrice = isPriceQuestion(normalized) && isAdditionalPageQuestion(normalized)
-  const serviceOnlyQuestion = !wantsBuild && (
-    (isSeoQuestion(normalized) && !includesAny(normalized, ['website price', 'website cost', 'ecommerce website', 'website ban']))
-    || (isIntegrationQuestion(normalized) && !includesAny(normalized, ['website price', 'website cost', 'ecommerce website', 'website ban']))
-  )
+  const serviceOnlyQuestion = !wantsBuild
+    && isIntegrationQuestion(normalized)
+    && !includesAny(normalized, ['website price', 'website cost', 'ecommerce website', 'website ban'])
 
   return !serviceOnlyQuestion && (wantsBuild && hasWebsiteProject || asksWebsitePrice || asksPagePrice)
 }
@@ -483,7 +469,6 @@ function getStartingPrice(service) {
 
 export function calculateWebsiteEstimate({ type, pages, stack, features = [] }, services) {
   const webService = services.find((service) => service.slug === 'web-development')
-  const seoService = services.find((service) => service.slug === 'seo')
   const webPackages = webService?.packages || []
   const packageByName = (name) => webPackages.find((item) => item.name === name)
   const customPackageNames = {
@@ -503,37 +488,26 @@ export function calculateWebsiteEstimate({ type, pages, stack, features = [] }, 
     basePackage = packageByName(customPackageNames[stack])
   }
 
-  const seoSetupPackage = seoService?.packages.find((item) => item.name === 'One-time SEO foundation')
-  const monthlySeoPackage = seoService?.packages.find((item) => item.name === 'Ongoing SEO support')
   const selectedFeatures = new Set(features)
-  const seoSetupPrice = selectedFeatures.has('seo-setup') && typeof seoSetupPackage?.price === 'number'
-    ? seoSetupPackage.price
-    : 0
-  const monthlySeoPrice = selectedFeatures.has('seo-monthly') && typeof monthlySeoPackage?.price === 'number'
-    ? monthlySeoPackage.price
-    : null
   const includedPaymentGateway = type === 'ecommerce'
     && stack !== 'woocommerce'
     && Boolean(basePackage)
     && selectedFeatures.has('payment-gateway')
   const pricedFeatures = [
-    ...(seoSetupPrice ? [{ id: 'seo-setup', price: seoSetupPrice }] : []),
-    ...(monthlySeoPrice ? [{ id: 'seo-monthly', price: monthlySeoPrice, recurring: true }] : []),
     ...(includedPaymentGateway ? [{ id: 'payment-gateway', included: true }] : []),
   ]
   const unpricedFeatures = features.filter((feature) => (
-    !['none', 'seo-setup', 'seo-monthly'].includes(feature)
+    !['none'].includes(feature)
     && !(feature === 'payment-gateway' && includedPaymentGateway)
   ))
   const basePrice = typeof basePackage?.price === 'number' ? basePackage.price : null
-  const oneTimeStartingPrice = basePrice === null ? null : basePrice + seoSetupPrice
+  const oneTimeStartingPrice = basePrice
   const hasFivePageStarter = basePackage?.name === 'Business website'
 
   return {
     basePackageName: basePackage?.name || null,
     basePrice,
     oneTimeStartingPrice,
-    monthlySeoPrice,
     pageCount: pages,
     extraPages: hasFivePageStarter ? Math.max(0, pages - 5) : null,
     pageCountNeedsScope: !hasFivePageStarter,
@@ -601,7 +575,7 @@ function isSoftwareQuestion(message) {
   return includesAny(message, [
     'software',
     'software work', 'software development', 'custom software', 'software ban', 'software bana',
-    'software kaam', 'software kam', 'software project', 'software product', 'app development',
+    'software kaam', 'software kam', 'software project', 'software product',
     'सॉफ्टवेयर का काम', 'सॉफ्टवेयर काम', 'सॉफ्टवेयर डेवलपमेंट', 'सॉफ्टवेयर बन', 'सॉफ्टवेयर प्रोजेक्ट',
   ])
 }
@@ -827,6 +801,17 @@ export function createAnswer(rawMessage, services, language, variant = 0, langua
     return words.integrationDetails
   }
 
+  if (isPosterDesignQuestion(message)) {
+    return words.posterDesign
+  }
+
+  if (includesAny(message, ['android', 'android app', 'mobile app', 'android application', 'ऐंड्रॉइड ऐप', 'मोबाइल ऐप'])) {
+    const androidService = services.find((service) => service.slug === 'android-app-development')
+    if (androidService) {
+      return `${opener}\n${getServiceDetails(androidService, language, words)}\n\n${words.scope}\n${words.contact}`
+    }
+  }
+
   if (isStartingBusinessQuestion(message) && !isEcommerceUseCase(message)) {
     return words.newBusinessPlan
   }
@@ -878,10 +863,6 @@ export function createAnswer(rawMessage, services, language, variant = 0, langua
     return addAnswerOpener(`${words.results}\n\n${words.scope}`, words, variant)
   }
 
-  if (isSeoQuestion(message)) {
-    return words.seoDetails
-  }
-
   if (includesAny(message, ['shopify', 'wix', 'wordpress', 'woocommerce', 'platform', 'प्लेटफॉर्म', 'प्लेटफार्म'])) {
     return addAnswerOpener(`${words.platform}\n\n${words.contact}`, words, variant)
   }
@@ -898,10 +879,7 @@ export function createAnswer(rawMessage, services, language, variant = 0, langua
     const details = matchedServices.map((service) => (
       `${getServiceDetails(service, language, words)}${asksForPrice && service.slug === 'video-editing' ? ` ${words.videoContactNote}` : ''}`
     ))
-    const securityNote = matchedServices.some((service) => service.slug === 'cybersecurity')
-      ? `\n\n${words.securityNote}`
-      : ''
-    return `${opener}\n${details.join('\n\n')}\n\n${words.scope}\n${words.contact}${securityNote}`
+    return `${opener}\n${details.join('\n\n')}\n\n${words.scope}\n${words.contact}`
   }
 
   if (asksForPrice) {
@@ -1001,8 +979,8 @@ export function conversationText(language, key, values = {}) {
       websiteFeaturesPrompt: 'Choose any features or integrations you need. Items without a listed rate will be flagged for a custom quote.',
       websiteDetailsPrompt: 'Any other required features or integrations? Type them here, or enter “none”.',
       websiteInvalidPages: 'Enter a page count as a positive whole number.',
-      websiteEstimateResult: `Indicative starting estimate for ${values.type} (${values.stack}): ${values.price}.\n${values.baseLine}\n${values.pageLine}${values.seoLine}${values.featuresLine}${values.customLine}\nThis uses published starting prices only. Unpriced scope and third-party fees are not included; the team confirms the final quote after reviewing requirements.`,
-      websiteEstimateManual: `I can’t give a numeric estimate for ${values.type} (${values.stack}) because there is no catalog starting rate for this platform. Your ${values.pages} requested pages and selected features need a custom scope review.\n${values.pageLine}${values.seoLine}${values.featuresLine}${values.customLine} Use “Get a Free Quote” to request a team estimate.`,
+      websiteEstimateResult: `Indicative starting estimate for ${values.type} (${values.stack}): ${values.price}.\n${values.baseLine}\n${values.pageLine}${values.featuresLine}${values.customLine}\nThis uses published starting prices only. Unpriced scope and third-party fees are not included; the team confirms the final quote after reviewing requirements.`,
+      websiteEstimateManual: `I can’t give a numeric estimate for ${values.type} (${values.stack}) because there is no catalog starting rate for this platform. Your ${values.pages} requested pages and selected features need a custom scope review.\n${values.pageLine}${values.featuresLine}${values.customLine} Use “Get a Free Quote” to request a team estimate.`,
       quoteName: 'Sure! To prepare a free quote, what is your full name?',
       invalidName: 'Please enter a name between 2 and 100 characters.',
       thankName: `Thank you, ${values.name}! Which service do you need?`,
@@ -1029,8 +1007,8 @@ export function conversationText(language, key, values = {}) {
       websiteFeaturesPrompt: 'ज़रूरी features या integrations चुनें। जिनकी कीमत सूची में नहीं है, उन्हें custom quote के लिए बताया जाएगा।',
       websiteDetailsPrompt: 'क्या कोई और ज़रूरी feature या integration है? लिखें, या “none” लिखें।',
       websiteInvalidPages: 'कृपया pages की संख्या सकारात्मक पूर्णांक में लिखें।',
-      websiteEstimateResult: `${values.type} (${values.stack}) के लिए शुरुआती अनुमान: ${values.price}।\n${values.baseLine}\n${values.pageLine}${values.seoLine}${values.featuresLine}${values.customLine}\nयह केवल सूचीबद्ध शुरुआती कीमतों पर आधारित है। बिना सूचीबद्ध scope और third-party शुल्क शामिल नहीं हैं; requirements देखने के बाद team final quote बताएगी।`,
-      websiteEstimateManual: `${values.type} (${values.stack}) के लिए numeric estimate नहीं दे सकता क्योंकि इस platform की शुरुआती कीमत सूची में नहीं है। आपके ${values.pages} pages और चुने हुए features के लिए custom scope review चाहिए।\n${values.pageLine}${values.seoLine}${values.featuresLine}${values.customLine} Team से estimate लेने के लिए “मुफ्त quote पाएँ” चुनें।`,
+      websiteEstimateResult: `${values.type} (${values.stack}) के लिए शुरुआती अनुमान: ${values.price}।\n${values.baseLine}\n${values.pageLine}${values.featuresLine}${values.customLine}\nयह केवल सूचीबद्ध शुरुआती कीमतों पर आधारित है। बिना सूचीबद्ध scope और third-party शुल्क शामिल नहीं हैं; requirements देखने के बाद team final quote बताएगी।`,
+      websiteEstimateManual: `${values.type} (${values.stack}) के लिए numeric estimate नहीं दे सकता क्योंकि इस platform की शुरुआती कीमत सूची में नहीं है। आपके ${values.pages} pages और चुने हुए features के लिए custom scope review चाहिए।\n${values.pageLine}${values.featuresLine}${values.customLine} Team से estimate लेने के लिए “मुफ्त quote पाएँ” चुनें।`,
       quoteName: 'ज़रूर! मुफ्त quote तैयार करने के लिए आपका पूरा नाम क्या है?',
       invalidName: 'कृपया 2 से 100 अक्षरों के बीच अपना नाम लिखें।',
       thankName: `धन्यवाद, ${values.name}! आपको कौन-सी सेवा चाहिए?`,
@@ -1057,8 +1035,8 @@ export function conversationText(language, key, values = {}) {
       websiteFeaturesPrompt: 'Required features ya integrations choose karein. Jinki price listed nahi hai, unhe custom quote ke liye flag kiya jayega.',
       websiteDetailsPrompt: 'Koi aur required feature ya integration? Likhein, ya “none” type karein.',
       websiteInvalidPages: 'Pages ki count positive whole number mein dein.',
-      websiteEstimateResult: `${values.type} (${values.stack}) ke liye indicative starting estimate: ${values.price}.\n${values.baseLine}\n${values.pageLine}${values.seoLine}${values.featuresLine}${values.customLine}\nYeh sirf published starting prices par based hai. Unpriced scope aur third-party fees included nahi hain; requirements review ke baad team final quote confirm karegi.`,
-      websiteEstimateManual: `${values.type} (${values.stack}) ke liye numeric estimate nahi de sakta kyunki is platform ka catalog starting rate listed nahi hai. Aapke ${values.pages} pages aur selected features ke liye custom scope review chahiye.\n${values.pageLine}${values.seoLine}${values.featuresLine}${values.customLine} Team estimate ke liye “Free quote paayein” choose karein.`,
+      websiteEstimateResult: `${values.type} (${values.stack}) ke liye indicative starting estimate: ${values.price}.\n${values.baseLine}\n${values.pageLine}${values.featuresLine}${values.customLine}\nYeh sirf published starting prices par based hai. Unpriced scope aur third-party fees included nahi hain; requirements review ke baad team final quote confirm karegi.`,
+      websiteEstimateManual: `${values.type} (${values.stack}) ke liye numeric estimate nahi de sakta kyunki is platform ka catalog starting rate listed nahi hai. Aapke ${values.pages} pages aur selected features ke liye custom scope review chahiye.\n${values.pageLine}${values.featuresLine}${values.customLine} Team estimate ke liye “Free quote paayein” choose karein.`,
       quoteName: 'Zaroor! Free quote ke liye aapka full name kya hai?',
       invalidName: 'Please apna naam 2 se 100 characters ke beech likhein.',
       thankName: `Thank you, ${values.name}! Aapko kaunsi service chahiye?`,

@@ -9,7 +9,10 @@ import {
   ChevronDown,
   Code2,
   Film,
+  GraduationCap,
   Globe,
+  Heart,
+  Image,
   Layers3,
   LoaderCircle,
   Menu,
@@ -20,7 +23,9 @@ import {
   ShoppingBag,
   Sparkles,
   Store,
+  Smartphone,
   Timer,
+  Upload,
   X,
   Zap,
 } from 'lucide-react'
@@ -39,6 +44,7 @@ const emptyFormValues = {
 
 const navLinks = [
   ['Services', '#services'],
+  ['Templates', '#poster-studio'],
   ['Why Us', '#why-us'],
   ['Process', '#process'],
   ['Portfolio', '#portfolio'],
@@ -53,7 +59,7 @@ const platforms = [
   { label: 'Tailwind CSS', icon: Palette },
 ]
 
-const serviceIcons = { BarChart3, Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Store, Zap }
+const serviceIcons = { BarChart3, Code2, Film, Layers3, Megaphone, Palette, ShieldCheck, ShoppingBag, Smartphone, Store, Zap }
 const projectIcons = { Layers3, ShoppingBag }
 
 const advantages = [
@@ -116,35 +122,21 @@ const plans = [
       'Shopify e-commerce from ₹35,000+',
       'Custom e-commerce from ₹75,000+',
       'Responsive redesigns',
-      'Basic on-page SEO',
       'Launch guidance',
     ],
   },
   {
-    name: 'SEO',
-    detail: 'A separate SEO foundation with optional ongoing monthly optimization.',
-    price: '₹4,999',
-    platform: 'Search visibility',
-    service: 'seo',
-    features: [
-      'One-time technical and on-page setup',
-      'Keyword and content optimization',
-      'Ongoing SEO support from ₹9,999/month',
-      'No guaranteed rankings or sales',
-    ],
-  },
-  {
-    name: 'Cybersecurity',
-    detail: 'For websites and systems that need defensive protection.',
-    price: 'Custom quote',
-    platform: 'Security & Hardening',
-    service: 'cybersecurity',
+    name: 'Android App Development',
+    detail: 'Custom Android apps for businesses and customers.',
+    price: '₹25,000',
+    platform: 'Android Mobile Apps',
+    service: 'android-app-development',
     popular: true,
     features: [
-      'Defensive security review',
-      'Vulnerability assessment',
-      'Practical hardening',
-      'Authorized-scope remediation',
+      'Custom app UI and navigation',
+      'Login, payments, and notifications',
+      'Admin dashboard and API integrations',
+      'Testing and Play Store launch support',
     ],
   },
   {
@@ -231,10 +223,10 @@ function upsertMeta(attribute, key, content) {
 function updateSeoMetadata(service) {
   const title = service
     ? service.seoTitle || `${service.title} Services | Craftoza`
-    : 'Craftoza | Web Development, Video Editing & Cybersecurity'
+    : 'Craftoza | Web Development, Video Editing & Android App Development'
   const description = service
     ? service.seoDescription || `${service.summary}${service.startingPrice ? ` Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.` : ' Request a tailored quote.'}`
-    : 'Craftoza offers web development, e-commerce websites, SEO, cybersecurity, and video editing. Explore services and request a project quote.'
+    : 'Craftoza offers web development, video editing, and Android app development. Explore services and request a project quote.'
   const canonicalUrl = service
     ? `${publicSiteUrl}/services/${service.slug}`
     : `${publicSiteUrl}/`
@@ -300,7 +292,7 @@ function updateSeoMetadata(service) {
             name: 'Does Craftoza have an AI chat assistant?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, and project estimates. It supports English, Hindi, and Hinglish and uses Craftoza’s service catalog and FAQs; it is not a general-purpose web search service. Open the chat at ${publicSiteUrl}/#ai-assistant.`,
+              text: `Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, project estimates, and poster or invitation design ideas. Poster templates are demos; uploaded photos stay on your device, and the AI does not generate final artwork. Open the chat at ${publicSiteUrl}/#ai-assistant.`,
             },
           }],
         },
@@ -559,6 +551,264 @@ function ProjectArtwork({ project }) {
   )
 }
 
+const posterTemplates = [
+  {
+    id: 'wedding-royal',
+    category: 'wedding',
+    categoryLabel: 'Wedding invitation',
+    label: 'Royal Floral',
+    style: 'Floral · Gold foil look',
+    tag: 'WEDDING',
+    title: 'Aarav & Ananya',
+    subtitle: 'Together with our families',
+    detail: 'INVITE YOU TO CELEBRATE',
+    date: '18 FEBRUARY · JAIPUR',
+    icon: Heart,
+  },
+  {
+    id: 'wedding-minimal',
+    category: 'wedding',
+    categoryLabel: 'Wedding invitation',
+    label: 'Minimal Gold',
+    style: 'Clean · Elegant typography',
+    tag: 'THE WEDDING OF',
+    title: 'Aarav & Ananya',
+    subtitle: 'A beautiful beginning',
+    detail: 'JOYFULLY INVITE YOU',
+    date: '18 FEBRUARY · JAIPUR',
+    icon: Heart,
+  },
+  {
+    id: 'wedding-photo',
+    category: 'wedding',
+    categoryLabel: 'Wedding invitation',
+    label: 'Modern Photo',
+    style: 'Photo-led · Contemporary',
+    tag: 'SAVE THE DATE',
+    title: 'Aarav & Ananya',
+    subtitle: 'Two hearts, one story',
+    detail: 'JOIN OUR CELEBRATION',
+    date: '18 FEBRUARY · JAIPUR',
+    icon: Heart,
+  },
+  {
+    id: 'school-bright',
+    category: 'school',
+    categoryLabel: 'School poster',
+    label: 'Bright Admissions',
+    style: 'Bold · High-visibility',
+    tag: 'SCHOOL',
+    title: 'A bright future starts here',
+    subtitle: 'Admissions now open',
+    detail: 'PLAY · LEARN · GROW',
+    date: 'ENROLLMENTS 2026–27',
+    icon: GraduationCap,
+  },
+  {
+    id: 'school-playful',
+    category: 'school',
+    categoryLabel: 'School poster',
+    label: 'Playful Learning',
+    style: 'Fun · Friendly shapes',
+    tag: 'COME LEARN WITH US',
+    title: 'Big dreams start small',
+    subtitle: 'Discover, create, grow',
+    detail: 'ADMISSIONS OPEN',
+    date: 'ENROLLMENTS 2026–27',
+    icon: GraduationCap,
+  },
+  {
+    id: 'school-classic',
+    category: 'school',
+    categoryLabel: 'School poster',
+    label: 'Classic Academy',
+    style: 'Classic · Premium',
+    tag: 'ADMISSIONS 2026–27',
+    title: 'A tradition of excellence',
+    subtitle: 'Inspiring tomorrow, today',
+    detail: 'ENROLLMENTS NOW OPEN',
+    date: 'VISIT OUR CAMPUS',
+    icon: GraduationCap,
+  },
+  {
+    id: 'event-launch',
+    category: 'event',
+    categoryLabel: 'Event & celebration',
+    label: 'Grand Opening',
+    style: 'Bold · Launch-ready',
+    tag: 'YOU’RE INVITED',
+    title: 'Make it memorable',
+    subtitle: 'Your moment, your story',
+    detail: 'GRAND OPENING',
+    date: 'SAVE THE DATE',
+    icon: Sparkles,
+  },
+  {
+    id: 'event-birthday',
+    category: 'event',
+    categoryLabel: 'Event & celebration',
+    label: 'Birthday Bash',
+    style: 'Playful · Colorful',
+    tag: 'LET’S CELEBRATE',
+    title: 'Make it memorable',
+    subtitle: 'Your moment, your story',
+    detail: 'A DAY FULL OF JOY',
+    date: 'YOU’RE INVITED',
+    icon: Sparkles,
+  },
+  {
+    id: 'event-festival',
+    category: 'event',
+    categoryLabel: 'Event & celebration',
+    label: 'Festival Offer',
+    style: 'Vibrant · Promotional',
+    tag: 'SPECIAL CELEBRATION',
+    title: 'Make it memorable',
+    subtitle: 'Your moment, your story',
+    detail: 'CELEBRATE WITH US',
+    date: 'LIMITED-TIME OFFER',
+    icon: Sparkles,
+  },
+]
+
+const posterCategories = [
+  { id: 'wedding', label: 'Wedding cards', icon: Heart },
+  { id: 'school', label: 'School posters', icon: GraduationCap },
+  { id: 'event', label: 'Events & offers', icon: Sparkles },
+]
+
+function PosterStudioDemo() {
+  const [selectedCategory, setSelectedCategory] = useState(posterCategories[0].id)
+  const [selectedTemplate, setSelectedTemplate] = useState(posterTemplates[0])
+  const [photoUrl, setPhotoUrl] = useState('')
+  const [photoName, setPhotoName] = useState('')
+  const [uploadError, setUploadError] = useState('')
+
+  useEffect(() => {
+    if (!photoUrl) return undefined
+    return () => URL.revokeObjectURL(photoUrl)
+  }, [photoUrl])
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Please choose an image file.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError('Choose an image smaller than 10 MB.')
+      event.target.value = ''
+      return
+    }
+
+    setPhotoUrl(URL.createObjectURL(file))
+    setPhotoName(file.name)
+    setUploadError('')
+  }
+
+  const templatesForCategory = posterTemplates.filter((template) => template.category === selectedCategory)
+  const inquiryUrl = `${supportWhatsAppUrl}?text=${encodeURIComponent(`Hi Craftoza! I saw the ${selectedTemplate.categoryLabel} - ${selectedTemplate.label} template demo and would like a custom design. I can share my photos and details.`)}`
+  const TemplateIcon = selectedTemplate.icon
+
+  return (
+    <section className="section poster-studio-section" id="poster-studio">
+      <div className="page-container">
+        <div className="poster-studio-heading">
+          <div>
+            <span className="eyebrow">POPULAR PRINT-STYLE DESIGN IDEAS</span>
+            <h2>Make your moment <span className="gradient-text">unforgettable.</span></h2>
+            <p>Browse ready-made concepts for wedding cards, school posters and events. Choose a style, preview your photo, and ask our team to personalize the design for you.</p>
+          </div>
+          <span className="poster-studio-badge"><Sparkles size={14} /> DESIGN IDEAS, MADE PERSONAL</span>
+        </div>
+
+        <div className="poster-studio-layout">
+          <div className="poster-template-panel">
+            <div className="poster-template-heading"><span>01</span><div><strong>Choose a design category</strong><small>See ready-made ideas for your occasion</small></div></div>
+            <div className="poster-category-tabs" role="group" aria-label="Poster template categories">
+              {posterCategories.map(({ id, label, icon: Icon }) => (
+                <button
+                  className={`poster-category-tab ${selectedCategory === id ? 'poster-category-tab-active' : ''}`}
+                  type="button"
+                  key={id}
+                  aria-pressed={selectedCategory === id}
+                  onClick={() => {
+                    setSelectedCategory(id)
+                    setSelectedTemplate(posterTemplates.find((template) => template.category === id))
+                  }}
+                >
+                  <Icon size={15} />{label}
+                </button>
+              ))}
+            </div>
+            <div className="poster-template-heading poster-template-heading-variants"><span>02</span><div><strong>Pick your favorite template</strong><small>{templatesForCategory.length} ready-made styles · select to preview</small></div></div>
+            <div className="poster-template-list">
+              {templatesForCategory.map((template) => {
+                const Icon = template.icon
+                return (
+                  <button
+                    className={`poster-template-option ${selectedTemplate.id === template.id ? 'poster-template-option-active' : ''}`}
+                    type="button"
+                    key={template.id}
+                    aria-pressed={selectedTemplate.id === template.id}
+                    onClick={() => setSelectedTemplate(template)}
+                  >
+                    <span className={`poster-template-thumb poster-template-thumb-${template.id}`}>
+                      <span>{template.tag}</span>
+                      <Icon size={16} />
+                      <strong>{template.title}</strong>
+                      <small>{template.date}</small>
+                    </span>
+                    <strong className="poster-template-name">{template.label}</strong>
+                    <small className="poster-template-style">{template.style}</small>
+                    <span className="poster-template-trend">POPULAR STYLE</span>
+                  </button>
+                )
+              })}
+            </div>
+            <label className="poster-upload-control">
+              <input type="file" accept="image/*" onChange={handlePhotoChange} />
+              <span className="poster-upload-icon"><Upload size={18} /></span>
+              <span><strong>{photoName ? 'Choose a different photo' : 'Add your photo to the preview'}</strong><small>{photoName || 'JPG, PNG or WebP · up to 10 MB'}</small></span>
+              <Image size={17} />
+            </label>
+            {uploadError && <p className="poster-upload-error" role="alert">{uploadError}</p>}
+            <p className="poster-privacy-note"><ShieldCheck size={14} /> Your photo stays on this device. It is not uploaded.</p>
+          </div>
+
+          <div className={`poster-preview poster-preview-${selectedTemplate.category}`} aria-live="polite">
+            <div className="poster-preview-topline"><span><span className="poster-preview-dot" /> LIVE DEMO PREVIEW</span><span>NOT A FINAL DESIGN</span></div>
+            <div className={`poster-artwork poster-artwork-${selectedTemplate.category} poster-artwork-${selectedTemplate.id}`}>
+              <div className="poster-artwork-frame">
+                <span className="poster-artwork-tag">{selectedTemplate.tag}</span>
+                <TemplateIcon className="poster-artwork-icon" size={22} strokeWidth={1.5} />
+                <span className="poster-artwork-kicker">{selectedTemplate.detail}</span>
+                <strong>{selectedTemplate.title}</strong>
+                <span className="poster-artwork-subtitle">{selectedTemplate.subtitle}</span>
+                <div className={`poster-photo-preview ${photoUrl ? 'poster-photo-preview-uploaded' : ''}`}>
+                  {photoUrl
+                    ? <img src={photoUrl} alt="Your photo in the poster preview" />
+                    : <><Image size={21} /><span>Your photo</span></>}
+                </div>
+                <span className="poster-artwork-date">{selectedTemplate.date}</span>
+                <span className="poster-artwork-footer">CRAFTED AROUND YOUR STORY</span>
+              </div>
+            </div>
+            <div className="poster-preview-footer">
+              <span>Demo preview — wording and layout can be customized.</span>
+              <a className="button button-primary" href={inquiryUrl} rel="noreferrer" target="_blank">Create yours with us <ArrowUpRight size={15} /></a>
+            </div>
+          </div>
+        </div>
+        <p className="poster-studio-footnote">Popular style concepts are for preview. Print size, colors, wording, language and your photos can be personalized with our team before the final artwork is prepared.</p>
+      </div>
+    </section>
+  )
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [formValues, setFormValues] = useState(() => ({
@@ -766,7 +1016,7 @@ function App() {
     (group) => group.id !== preferredPlatformGroup?.id,
   ) || []
   const coreServices = services.filter((service) =>
-    ['web-development', 'seo', 'cybersecurity', 'video-editing'].includes(service.slug),
+    ['web-development', 'video-editing', 'android-app-development'].includes(service.slug),
   )
   const activeProjects = projects.filter((project) => !unavailableProjectSlugs.includes(project.slug))
 
@@ -800,9 +1050,9 @@ function App() {
         <section className="hero-section" id="home">
           <div className="hero-grid page-container">
             <div className="hero-copy">
-              <div className="hero-badge"><span>⚡</span> Web, Security &amp; Video</div>
-              <h1>Web Development, Cybersecurity &amp; Video Editing for Growing Brands</h1>
-              <p className="hero-description">Craftoza offers web development, e-commerce websites, SEO, defensive cybersecurity, and video editing for businesses. Explore each service and request a project quote.</p>
+              <div className="hero-badge"><span>⚡</span> Web, Mobile &amp; Video</div>
+              <h1>Web Development, Android Apps &amp; Video Editing for Growing Brands</h1>
+              <p className="hero-description">Craftoza offers web development, Android app development, and video editing for businesses. Explore each service and request a project quote.</p>
               <div className="hero-actions">
                 <a className="button button-primary button-large" href="#contact">Start Your Project <ArrowRight size={17} /></a>
               </div>
@@ -853,6 +1103,8 @@ function App() {
             </div>
           </div>
         </section>
+
+        <PosterStudioDemo />
 
         <section className="section why-section" id="why-us">
           <div className="page-container">
@@ -974,7 +1226,7 @@ function App() {
           <div className="page-container">
             <span className="eyebrow">QUICK ANSWERS</span>
             <h2 id="ai-chat-title">Does Craftoza have an AI chat assistant?</h2>
-            <p>Yes. Ask the Craftoza AI chat about our services, listed starting prices, and project estimates. It supports English, Hindi, and Hinglish and uses Craftoza’s service catalog and FAQs; it is not a general-purpose web search service.</p>
+            <p>Yes. Ask the Craftoza AI chat about our services, listed starting prices, project estimates, or poster and invitation design ideas. Try the wedding, school, and event poster previews above; the photo upload is a private, on-device demo and the AI does not generate final artwork.</p>
             <a className="button button-outline" href="#ai-assistant">Open Craftoza AI chat <MessageCircle size={16} /></a>
           </div>
         </section>
@@ -1063,7 +1315,7 @@ function App() {
               <a className="footer-email" href={`mailto:${supportEmail}`}>{supportEmail} <ArrowUpRight size={14} /></a>
             </div>
             <div className="footer-links"><strong>EXPLORE</strong>{navLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
-            <div className="footer-links"><strong>OUR SERVICES</strong><a href="/services/web-development">Web Development Services</a><a href="/services/seo">SEO Services</a><a href="/services/cybersecurity">Cyber Security Services</a><a href="/services/video-editing">Video Editing Services</a></div>
+            <div className="footer-links"><strong>OUR SERVICES</strong><a href="/services/web-development">Web Development Services</a><a href="/services/android-app-development">Android App Development Services</a><a href="/services/video-editing">Video Editing Services</a></div>
             <div className="footer-cta"><span className="footer-cta-mark"><Sparkles size={16} /></span><strong>Have a good idea?</strong><p>Let’s give it a great home on the internet.</p><a href="#contact">Start a conversation <ArrowRight size={14} /></a></div>
           </div>
           <div className="footer-bottom"><span>© {new Date().getFullYear()} Craftoza. Made with care.</span><span>Designed for your next big thing <span className="footer-heart">✳</span></span><a href="#home">Back to top ↑</a></div>

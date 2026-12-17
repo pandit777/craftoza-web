@@ -6,10 +6,10 @@ import { services } from '../server/services.js'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const distPath = resolve(root, 'dist')
 const siteUrl = 'https://craftoza-web-dxim.vercel.app'
-const homeTitle = 'Craftoza | Web Development, Video Editing & Cybersecurity'
-const homeDescription = 'Craftoza offers web development, e-commerce websites, SEO, cybersecurity, and video editing. Explore services and request a project quote.'
+const homeTitle = 'Craftoza | Web Development, Video Editing & Android App Development'
+const homeDescription = 'Craftoza offers web development, Android app development, and video editing. Explore services and request a project quote.'
 const aiChatFaqQuestion = 'Does Craftoza have an AI chat assistant?'
-const aiChatFaqAnswer = 'Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, and project estimates. It supports English, Hindi, and Hinglish and uses Craftoza’s service catalog and FAQs; it is not a general-purpose web search service.'
+const aiChatFaqAnswer = 'Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, project estimates, and poster or invitation design ideas. It supports English, Hindi, and Hinglish. Poster templates are demos; uploaded photos stay on your device, and the AI does not generate final artwork.'
 
 function escapeHtml(value) {
   return String(value)
@@ -68,8 +68,8 @@ function renderHomeContent() {
   return `<main>
     <section>
       <img src="/logo.png" alt="Craftoza logo, AI-powered web agency" width="180" height="78" />
-      <h1>Web Development, Cybersecurity &amp; Video Editing for Growing Brands</h1>
-      <p>Craftoza offers web development, e-commerce websites, SEO, defensive cybersecurity, and video editing for businesses. Explore each service and request a project quote.</p>
+      <h1>Web Development, Android Apps &amp; Video Editing for Growing Brands</h1>
+      <p>Craftoza offers web development, Android app development, and video editing for businesses. Explore each service and request a project quote.</p>
       <p><a href="/#services">Explore our services</a> or <a href="/#contact">request a project quote</a>.</p>
     </section>
     <section id="ai-chat">

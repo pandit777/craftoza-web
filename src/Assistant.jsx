@@ -7,12 +7,13 @@ import {
   createAnswer,
   detectConversationLanguage,
   isQuoteRelevant,
+  isPosterDesignQuestion,
   isWebsiteEstimateRequest,
   localizeGroupDescription,
   localizeGroupLabel,
 } from './assistant-responses.js'
 
-const welcomeMessage = { role: 'assistant', text: 'Hi! Ask me about our services, pricing, or timelines.' }
+const welcomeMessage = { role: 'assistant', text: 'Hi! Ask me about our services, pricing, timelines, or poster and invitation design ideas.' }
 const budgetOptions = ['₹4,000 – ₹8,000', '₹8,000 – ₹15,000', '₹15,000 – ₹35,000', '₹35,000 – ₹75,000', '₹75,000 – ₹1,00,000', '₹1,00,000+', 'Need a recommendation']
 const websiteTypes = [
   { value: 'business', label: 'Business website' },
@@ -29,8 +30,6 @@ const websiteFeatureChoices = [
   { value: 'otp-verification', label: 'OTP verification' },
   { value: 'advanced-returns', label: 'Advanced returns / refunds' },
   { value: 'admin-api-database', label: 'Custom admin panel / backend / API / database' },
-  { value: 'seo-setup', label: 'SEO setup (from ₹4,999 one-time)' },
-  { value: 'seo-monthly', label: 'Ongoing SEO (from ₹9,999/month)' },
   { value: 'other', label: 'Other custom feature / integration' },
 ]
 
@@ -194,7 +193,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
       .map((value) => websiteFeatureChoices.find((choice) => choice.value === value)?.label)
       .filter(Boolean)
     const includedGateway = estimate.pricedFeatures.some((item) => item.id === 'payment-gateway')
-    const paidSeo = estimate.pricedFeatures.filter((item) => item.id !== 'payment-gateway')
     const unpricedFeatureLabels = estimate.unpricedFeatures
       .map((value) => websiteFeatureChoices.find((choice) => choice.value === value)?.label)
       .filter(Boolean)
@@ -207,8 +205,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
         starterPages: (pages) => `Pages: ${pages}; within the listed starter scope of up to 5 pages.`,
         extraPages: (pages) => `${pages} page(s) are beyond the 5-page starter scope; no per-page rate is listed, so they need a custom quote.`,
         unspecifiedPages: (pages) => `Requested pages: ${pages}; the catalog does not specify the included page count for this platform/package.`,
-        seoSetup: (price) => `SEO setup: add ${formatRupees(price)} one-time (listed starting price).`,
-        monthlySeo: (price) => `Ongoing SEO: ${formatRupees(price)}/month separately; not included in the one-time estimate.`,
         includedGateway: 'One standard payment gateway is included in the listed e-commerce starting package.',
         unpriced: (items) => `Items needing custom pricing: ${items}.`,
         noExtras: 'No additional priced features selected.',
@@ -219,8 +215,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
         starterPages: (pages) => `Pages: ${pages}; सूचीबद्ध starter scope में 5 तक pages शामिल हैं।`,
         extraPages: (pages) => `${pages} page(s) 5-page starter scope से अधिक हैं; प्रति page कीमत सूची में नहीं है, इसलिए custom quote चाहिए।`,
         unspecifiedPages: (pages) => `माँगे गए pages: ${pages}; इस platform/package में शामिल pages की संख्या सूची में नहीं है।`,
-        seoSetup: (price) => `SEO setup: one-time ${formatRupees(price)} जोड़ें (सूचीबद्ध शुरुआती कीमत)।`,
-        monthlySeo: (price) => `Ongoing SEO: अलग से ${formatRupees(price)}/month; one-time estimate में शामिल नहीं।`,
         includedGateway: 'एक standard payment gateway सूचीबद्ध e-commerce starting package में शामिल है।',
         unpriced: (items) => `जिनकी custom कीमत तय करनी होगी: ${items}।`,
         noExtras: 'कोई अतिरिक्त priced feature नहीं चुना।',
@@ -231,8 +225,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
         starterPages: (pages) => `Pages: ${pages}; listed starter scope mein up to 5 pages included hain.`,
         extraPages: (pages) => `${pages} page(s) 5-page starter scope se extra hain; per-page rate listed nahi hai, isliye custom quote chahiye.`,
         unspecifiedPages: (pages) => `Requested pages: ${pages}; is platform/package mein kitne pages included hain, catalog mein specified nahi hai.`,
-        seoSetup: (price) => `SEO setup: one-time ${formatRupees(price)} add hoga (listed starting price).`,
-        monthlySeo: (price) => `Ongoing SEO: alag se ${formatRupees(price)}/month; one-time estimate mein included nahi.`,
         includedGateway: 'Ek standard payment gateway listed e-commerce starting package mein included hai.',
         unpriced: (items) => `Jinki custom pricing confirm karni hogi: ${items}.`,
         noExtras: 'Koi additional priced feature select nahi kiya.',
@@ -245,11 +237,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
       : estimate.extraPages > 0
         ? labels.extraPages(estimate.extraPages)
         : labels.starterPages(estimate.pageCount)
-    const seoLine = paidSeo.map((item) => (
-      item.id === 'seo-setup'
-        ? labels.seoSetup(item.price)
-        : labels.monthlySeo(item.price)
-    )).join('\n')
     const featureLines = [
       ...(includedGateway ? [labels.includedGateway] : []),
       ...(unpricedFeatureLabels.length ? [labels.unpriced(unpricedFeatureLabels.join(', '))] : []),
@@ -265,7 +252,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
       price: estimate.oneTimeStartingPrice === null ? '' : `${formatRupees(estimate.oneTimeStartingPrice)}+`,
       baseLine: estimate.basePrice === null ? '' : labels.base(estimate.basePackageName, estimate.basePrice),
       pageLine,
-      seoLine: seoLine ? `\n${seoLine}` : '',
       featuresLine: featureLines.length ? `\n${featureLines.join('\n')}` : '',
       customLine: customLine ? `\n${customLine}` : '',
     }
@@ -407,6 +393,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
         role: 'assistant',
         text: createAnswer(trimmed, services, detected.language, responseVariantRef.current++),
         showQuote: isQuoteRelevant(trimmed, services),
+        posterInquiry: isPosterDesignQuestion(trimmed),
       },
     ])
     setQuestion('')
@@ -618,7 +605,7 @@ export default function Assistant({ services = [], whatsappUrl }) {
         <section className="assistant-panel" aria-label="Craftoza quick assistant">
           <div className="assistant-header">
             <span className="assistant-avatar"><Sparkles size={17} /></span>
-            <div><strong>Craftoza assistant</strong><small>Quick answers about our services</small></div>
+            <div><strong>Craftoza assistant</strong><small>Services, pricing &amp; design ideas</small></div>
             <button type="button" className="assistant-close" aria-label="Close assistant" onClick={closeAssistant}><X size={18} /></button>
           </div>
           <div ref={messagesContainerRef} className="assistant-messages" aria-live="polite">
@@ -631,6 +618,16 @@ export default function Assistant({ services = [], whatsappUrl }) {
                     <button className="button button-primary assistant-quote-button" type="button" disabled={Boolean(quoteFlow || websiteEstimateFlow) || isSubmitting} onClick={beginQuoteFlow}>
                       {conversationText(responseLanguage, 'quoteButton')} <ArrowUpRight size={14} />
                     </button>
+                  )}
+                  {message.posterInquiry && (
+                    <a
+                      className="button button-whatsapp assistant-quote-button"
+                      href={`${whatsappUrl}?text=${encodeURIComponent('Hi Craftoza! I am interested in a custom poster or invitation design. I would like to share my text and photos.')}`}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      <MessageCircle size={14} /> Discuss a custom design <ArrowUpRight size={14} />
+                    </a>
                   )}
                   {message.choices && (
                     <div className="assistant-choices">
