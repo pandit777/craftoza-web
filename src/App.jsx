@@ -31,7 +31,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from './api.js'
 import Assistant from './Assistant.jsx'
-import { supportEmail, supportWhatsAppUrl } from './contact-details.js'
+import { supportEmail, supportWhatsAppDisplayNumber, supportWhatsAppUrl } from './contact-details.js'
 import { services as serviceCatalog } from '../server/services.js'
 import { portfolioProjects as projects } from '../server/portfolio.js'
 
@@ -220,14 +220,20 @@ function upsertMeta(attribute, key, content) {
   meta.setAttribute('content', content)
 }
 
-function updateSeoMetadata(service) {
-  const title = service
+function updateSeoMetadata(service, isPosterStudioPage = false) {
+  const title = isPosterStudioPage
+    ? 'Poster & Invitation Templates | Craftoza'
+    : service
     ? service.seoTitle || `${service.title} Services | Craftoza`
     : 'Craftoza | Web Development, Video Editing & Android App Development'
-  const description = service
+  const description = isPosterStudioPage
+    ? 'Explore wedding invitation, school poster, and event design templates. Preview your photo privately and contact Craftoza for a custom print design.'
+    : service
     ? service.seoDescription || `${service.summary}${service.startingPrice ? ` Starting at ₹${service.startingPrice.toLocaleString('en-IN')}.` : ' Request a tailored quote.'}`
     : 'Craftoza offers web development, video editing, and Android app development. Explore services and request a project quote.'
-  const canonicalUrl = service
+  const canonicalUrl = isPosterStudioPage
+    ? `${publicSiteUrl}/poster-studio`
+    : service
     ? `${publicSiteUrl}/services/${service.slug}`
     : `${publicSiteUrl}/`
   const shortDescription = description.length > 160
@@ -250,7 +256,20 @@ function updateSeoMetadata(service) {
   }
   canonical.href = canonicalUrl
 
-  const structuredData = service
+  const structuredData = isPosterStudioPage
+    ? {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: title,
+      description: shortDescription,
+      url: canonicalUrl,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'Craftoza',
+        url: `${publicSiteUrl}/`,
+      },
+    }
+    : service
     ? {
       '@context': 'https://schema.org',
       '@type': 'Service',
@@ -592,6 +611,19 @@ const posterTemplates = [
     icon: Heart,
   },
   {
+    id: 'wedding-signature',
+    category: 'wedding',
+    categoryLabel: 'Wedding invitation',
+    label: 'Craftoza Signature',
+    style: 'Burgundy · Gold arch',
+    tag: 'CRAFT OZA ORIGINAL',
+    title: 'Aarav & Ananya',
+    subtitle: 'A beautiful beginning, a day to remember',
+    detail: 'TOGETHER WITH THEIR FAMILIES',
+    date: '18 FEBRUARY · JAIPUR',
+    icon: Heart,
+  },
+  {
     id: 'school-bright',
     category: 'school',
     categoryLabel: 'School poster',
@@ -669,13 +701,79 @@ const posterTemplates = [
     date: 'LIMITED-TIME OFFER',
     icon: Sparkles,
   },
+  {
+    id: 'craftoza-brand',
+    category: 'craftoza',
+    categoryLabel: 'Craftoza brand poster',
+    label: 'Our Brand & Services',
+    style: 'Logo · Services · Contact',
+    tag: 'CRAFTOZA',
+    title: 'Make your brand stand out',
+    subtitle: 'Web · Android · Video',
+    detail: 'YOUR DIGITAL PARTNER',
+    date: 'FREE CONSULTATION',
+    icon: Megaphone,
+  },
 ]
 
 const posterCategories = [
-  { id: 'wedding', label: 'Wedding cards', icon: Heart },
-  { id: 'school', label: 'School posters', icon: GraduationCap },
-  { id: 'event', label: 'Events & offers', icon: Sparkles },
+  { id: 'wedding', label: 'Wedding', icon: Heart },
+  { id: 'school', label: 'School', icon: GraduationCap },
+  { id: 'event', label: 'Events', icon: Sparkles },
+  { id: 'craftoza', label: 'Our brand', icon: Megaphone },
 ]
+
+function SignatureWeddingPoster({ photoUrl = '' }) {
+  return (
+    <div className="signature-poster">
+      <div className="signature-poster-frame">
+        <div className="signature-poster-brand"><span>CRAFT<span>OZA</span></span><small>CREATIVE STUDIO</small></div>
+        <span className="signature-poster-kicker">TOGETHER WITH THEIR FAMILIES</span>
+        <span className="signature-poster-emblem" aria-hidden={photoUrl ? undefined : 'true'}>
+          {photoUrl ? <img src={photoUrl} alt="Your photo in the wedding invitation design" /> : <Heart size={20} strokeWidth={1.4} />}
+          <i /><i />
+        </span>
+        <span className="signature-poster-invite">JOYFULLY INVITE YOU TO CELEBRATE</span>
+        <strong className="signature-poster-names"><span>Aarav</span><i>&amp;</i><span>Ananya</span></strong>
+        <span className="signature-poster-message">A beautiful beginning, a day to remember</span>
+        <div className="signature-poster-details">
+          <span><small>FRIDAY</small><strong>18</strong><small>FEBRUARY</small></span>
+          <i />
+          <span><strong>JAIPUR</strong><small>RAJASTHAN, INDIA</small></span>
+        </div>
+        <span className="signature-poster-footer">THOUGHTFULLY DESIGNED BY CRAFTOZA</span>
+      </div>
+    </div>
+  )
+}
+
+function CraftozaBrandPoster() {
+  const inquiryUrl = `${supportWhatsAppUrl}?text=${encodeURIComponent('Hi Craftoza! I saw your brand poster and would like a free, no-obligation project consultation.')}`
+
+  return (
+    <div className="brand-promo-poster">
+      <div className="brand-promo-poster-frame">
+        <span className="brand-promo-eyebrow"><Sparkles size={12} /> YOUR NEXT BIG IDEA STARTS HERE</span>
+        <img className="brand-promo-logo" src="/logo.png" alt="Craftoza logo" />
+        <div className="brand-promo-headline"><span>DESIGN. BUILD. GROW.</span><strong>MAKE YOUR</strong><strong>BRAND STAND OUT.</strong></div>
+        <p className="brand-promo-description">Digital products, stories and visuals built around your goals.</p>
+        <div className="brand-promo-services" aria-label="Craftoza services">
+          <span><i><Code2 size={15} /></i><strong>WEB DEVELOPMENT</strong><small>Websites · E-commerce</small></span>
+          <span><i><Smartphone size={15} /></i><strong>ANDROID APP DEVELOPMENT</strong><small>Apps · Business solutions</small></span>
+          <span><i><Film size={15} /></i><strong>VIDEO EDITING</strong><small>Reels · YouTube · Brand films</small></span>
+        </div>
+        <span className="brand-promo-offer"><Sparkles size={11} /> FREE, NO-OBLIGATION CONSULTATION</span>
+        <a className="brand-promo-cta" href={inquiryUrl} rel="noreferrer" target="_blank"><MessageCircle size={14} /> LET’S TALK ABOUT YOUR IDEA <ArrowUpRight size={13} /></a>
+        <div className="brand-promo-contact">
+          <span>OR REACH US DIRECTLY</span>
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+          <a href={supportWhatsAppUrl} rel="noreferrer" target="_blank">WhatsApp · {supportWhatsAppDisplayNumber}</a>
+        </div>
+        <span className="brand-promo-footer">WEB · APPS · VIDEO · CRAFTOZA</span>
+      </div>
+    </div>
+  )
+}
 
 function PosterStudioDemo() {
   const [selectedCategory, setSelectedCategory] = useState(posterCategories[0].id)
@@ -720,7 +818,7 @@ function PosterStudioDemo() {
           <div>
             <span className="eyebrow">POPULAR PRINT-STYLE DESIGN IDEAS</span>
             <h2>Make your moment <span className="gradient-text">unforgettable.</span></h2>
-            <p>Browse ready-made concepts for wedding cards, school posters and events. Choose a style, preview your photo, and ask our team to personalize the design for you.</p>
+            <p>Browse wedding, school and event concepts, plus our own Craftoza brand poster with logo, services and contact details.</p>
           </div>
           <span className="poster-studio-badge"><Sparkles size={14} /> DESIGN IDEAS, MADE PERSONAL</span>
         </div>
@@ -744,8 +842,8 @@ function PosterStudioDemo() {
                 </button>
               ))}
             </div>
-            <div className="poster-template-heading poster-template-heading-variants"><span>02</span><div><strong>Pick your favorite template</strong><small>{templatesForCategory.length} ready-made styles · select to preview</small></div></div>
-            <div className="poster-template-list">
+            <div className="poster-template-heading poster-template-heading-variants"><span>02</span><div><strong>Pick your favorite template</strong><small>{templatesForCategory.length} ready-made {templatesForCategory.length === 1 ? 'style' : 'styles'} · select to preview</small></div></div>
+            <div className={`poster-template-list ${selectedCategory === 'craftoza' ? 'poster-template-list-single' : ''}`}>
               {templatesForCategory.map((template) => {
                 const Icon = template.icon
                 return (
@@ -764,39 +862,51 @@ function PosterStudioDemo() {
                     </span>
                     <strong className="poster-template-name">{template.label}</strong>
                     <small className="poster-template-style">{template.style}</small>
-                    <span className="poster-template-trend">POPULAR STYLE</span>
+                    <span className="poster-template-trend">{template.category === 'craftoza' ? 'BRAND SHOWCASE' : 'POPULAR STYLE'}</span>
                   </button>
                 )
               })}
             </div>
-            <label className="poster-upload-control">
-              <input type="file" accept="image/*" onChange={handlePhotoChange} />
-              <span className="poster-upload-icon"><Upload size={18} /></span>
-              <span><strong>{photoName ? 'Choose a different photo' : 'Add your photo to the preview'}</strong><small>{photoName || 'JPG, PNG or WebP · up to 10 MB'}</small></span>
-              <Image size={17} />
-            </label>
-            {uploadError && <p className="poster-upload-error" role="alert">{uploadError}</p>}
-            <p className="poster-privacy-note"><ShieldCheck size={14} /> Your photo stays on this device. It is not uploaded.</p>
+            {selectedCategory === 'craftoza'
+              ? <p className="poster-privacy-note"><ShieldCheck size={14} /> This brand poster includes Craftoza’s logo, services and contact details.</p>
+              : (
+                <>
+                  <label className="poster-upload-control">
+                    <input type="file" accept="image/*" onChange={handlePhotoChange} />
+                    <span className="poster-upload-icon"><Upload size={18} /></span>
+                    <span><strong>{photoName ? 'Choose a different photo' : 'Add your photo to the preview'}</strong><small>{photoName || 'JPG, PNG or WebP · up to 10 MB'}</small></span>
+                    <Image size={17} />
+                  </label>
+                  {uploadError && <p className="poster-upload-error" role="alert">{uploadError}</p>}
+                  <p className="poster-privacy-note"><ShieldCheck size={14} /> Your photo stays on this device. It is not uploaded.</p>
+                </>
+              )}
           </div>
 
           <div className={`poster-preview poster-preview-${selectedTemplate.category}`} aria-live="polite">
             <div className="poster-preview-topline"><span><span className="poster-preview-dot" /> LIVE DEMO PREVIEW</span><span>NOT A FINAL DESIGN</span></div>
-            <div className={`poster-artwork poster-artwork-${selectedTemplate.category} poster-artwork-${selectedTemplate.id}`}>
-              <div className="poster-artwork-frame">
-                <span className="poster-artwork-tag">{selectedTemplate.tag}</span>
-                <TemplateIcon className="poster-artwork-icon" size={22} strokeWidth={1.5} />
-                <span className="poster-artwork-kicker">{selectedTemplate.detail}</span>
-                <strong>{selectedTemplate.title}</strong>
-                <span className="poster-artwork-subtitle">{selectedTemplate.subtitle}</span>
-                <div className={`poster-photo-preview ${photoUrl ? 'poster-photo-preview-uploaded' : ''}`}>
-                  {photoUrl
-                    ? <img src={photoUrl} alt="Your photo in the poster preview" />
-                    : <><Image size={21} /><span>Your photo</span></>}
-                </div>
-                <span className="poster-artwork-date">{selectedTemplate.date}</span>
-                <span className="poster-artwork-footer">CRAFTED AROUND YOUR STORY</span>
-              </div>
-            </div>
+            {selectedTemplate.id === 'wedding-signature'
+              ? <SignatureWeddingPoster photoUrl={photoUrl} />
+              : selectedTemplate.id === 'craftoza-brand'
+                ? <CraftozaBrandPoster />
+                : (
+                  <div className={`poster-artwork poster-artwork-${selectedTemplate.category} poster-artwork-${selectedTemplate.id}`}>
+                    <div className="poster-artwork-frame">
+                      <span className="poster-artwork-tag">{selectedTemplate.tag}</span>
+                      <TemplateIcon className="poster-artwork-icon" size={22} strokeWidth={1.5} />
+                      <span className="poster-artwork-kicker">{selectedTemplate.detail}</span>
+                      <strong>{selectedTemplate.title}</strong>
+                      <span className="poster-artwork-subtitle">{selectedTemplate.subtitle}</span>
+                      <div className={`poster-photo-preview ${photoUrl ? 'poster-photo-preview-uploaded' : ''}`}>
+                        {photoUrl
+                          ? <img src={photoUrl} alt="Your photo in the poster preview" />
+                          : <><Image size={21} /><span>Your photo</span></>}
+                      </div>
+                      <span className="poster-artwork-date">{selectedTemplate.date}</span>
+                      <span className="poster-artwork-footer">CRAFTED AROUND YOUR STORY</span>
+                    </div>
+                  </div>
+                )}
             <div className="poster-preview-footer">
               <span>Demo preview — wording and layout can be customized.</span>
               <a className="button button-primary" href={inquiryUrl} rel="noreferrer" target="_blank">Create yours with us <ArrowUpRight size={15} /></a>
@@ -806,6 +916,56 @@ function PosterStudioDemo() {
         <p className="poster-studio-footnote">Popular style concepts are for preview. Print size, colors, wording, language and your photos can be personalized with our team before the final artwork is prepared.</p>
       </div>
     </section>
+  )
+}
+
+function PosterStudioTeaser() {
+  return (
+    <section className="section poster-teaser-section" id="poster-studio">
+      <div className="page-container poster-teaser-layout">
+        <div className="poster-teaser-copy">
+          <span className="eyebrow">CUSTOM POSTERS &amp; INVITATIONS</span>
+          <h2>One little preview.<br /><span className="gradient-text">Endless ways to celebrate.</span></h2>
+          <p>Wedding cards, school and event designs, plus our own Craftoza services poster.</p>
+          <div className="poster-teaser-facts">
+            <span><Check size={14} /> {posterTemplates.length} design ideas to explore</span>
+            <span><Image size={14} /> Preview with your own photo</span>
+          </div>
+          <a className="button button-primary button-large" href="/poster-studio">Explore poster templates <ArrowRight size={17} /></a>
+        </div>
+        <a className="poster-teaser-card" href="/poster-studio" aria-label="Explore Craftoza's original wedding invitation design and all poster templates">
+          <span className="poster-teaser-card-label"><Sparkles size={13} /> CRAFTOZA ORIGINAL · DESIGN CONCEPT</span>
+          <SignatureWeddingPoster />
+          <span className="poster-teaser-card-action">Explore all {posterTemplates.length} design ideas <ArrowRight size={14} /></span>
+        </a>
+      </div>
+    </section>
+  )
+}
+
+function PosterStudioPage({ services }) {
+  const inquiryUrl = `${supportWhatsAppUrl}?text=${encodeURIComponent('Hi Craftoza! I would like to discuss a custom poster, invitation, or school design.')}`
+
+  return (
+    <>
+      <header className="site-header">
+        <nav className="navbar page-container poster-page-navbar" aria-label="Poster studio navigation">
+          <a className="brand" href="/" aria-label="Craftoza home">
+            <img className="h-10 w-auto object-contain" src="/logo.png" alt="Craftoza logo" />
+          </a>
+          <div className="poster-page-actions">
+            <a className="poster-page-home-link" href="/">← Back to Craftoza</a>
+            <a className="button button-primary" href={inquiryUrl} rel="noreferrer" target="_blank">Talk to our design team <ArrowUpRight size={15} /></a>
+          </div>
+        </nav>
+      </header>
+      <main className="poster-studio-page"><PosterStudioDemo /></main>
+      <footer className="poster-page-footer">
+        <a href="/">← Back to Craftoza home</a>
+        <span>Demo templates are starting points; final artwork is customized with our team.</span>
+      </footer>
+      <Assistant services={services} whatsappUrl={supportWhatsAppUrl} />
+    </>
   )
 }
 
@@ -828,23 +988,26 @@ function App() {
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const serviceSlug = window.location.pathname.match(/^\/services\/([a-z0-9-]+)\/?$/)?.[1] || ''
+  const isPosterStudioPage = /^\/poster-studio\/?$/.test(window.location.pathname)
 
   useLayoutEffect(() => {
     document.documentElement.classList.add('app-ready')
   }, [])
 
   useEffect(() => {
-    updateSeoMetadata(serviceDetails)
-  }, [serviceDetails])
+    updateSeoMetadata(serviceDetails, isPosterStudioPage)
+  }, [serviceDetails, isPosterStudioPage])
 
   useEffect(() => {
+    if (isPosterStudioPage) return undefined
+
     apiRequest('/api/services')
       .then(({ services: catalog }) => setServices(catalog))
       .catch((error) => setServicesError(error.message))
-  }, [])
+  }, [isPosterStudioPage])
 
   useEffect(() => {
-    if (serviceSlug) return undefined
+    if (serviceSlug || isPosterStudioPage) return undefined
 
     let active = true
     const refreshPortfolioStatus = async () => {
@@ -878,7 +1041,7 @@ function App() {
       active = false
       window.clearInterval(intervalId)
     }
-  }, [serviceSlug])
+  }, [isPosterStudioPage, serviceSlug])
 
   useEffect(() => {
     if (!serviceSlug) return undefined
@@ -1008,6 +1171,8 @@ function App() {
     return <ServiceDetailPage service={serviceDetails} selections={selections} onSelectionChange={updateSelection} services={services} />
   }
 
+  if (isPosterStudioPage) return <PosterStudioPage services={services} />
+
   const activeService = services.find((service) => service.slug === formValues.service)
   const preferredPlatformGroup = activeService?.slug === 'web-development'
     ? activeService.selectionGroups.find((group) => group.id === 'technology')
@@ -1104,7 +1269,7 @@ function App() {
           </div>
         </section>
 
-        <PosterStudioDemo />
+        <PosterStudioTeaser />
 
         <section className="section why-section" id="why-us">
           <div className="page-container">

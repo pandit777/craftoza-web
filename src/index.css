@@ -809,6 +809,607 @@ button {
   padding-bottom: 96px;
 }
 
+.poster-teaser-section {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid rgba(148, 163, 184, 0.1);
+  background:
+    radial-gradient(ellipse at 82% 28%, rgba(120, 71, 154, 0.13), transparent 35rem),
+    radial-gradient(ellipse at 10% 100%, rgba(16, 125, 145, 0.11), transparent 30rem),
+    rgba(13, 19, 31, 0.72);
+}
+
+.poster-teaser-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+  align-items: center;
+  gap: 62px;
+}
+
+.poster-teaser-copy h2 {
+  margin: 15px 0 0;
+  color: var(--bright);
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 4vw, 45px);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+
+.poster-teaser-copy > p {
+  max-width: 470px;
+  margin: 15px 0 0;
+  color: #99a7bb;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.poster-teaser-facts {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 25px;
+}
+
+.poster-teaser-facts span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #bdc9d9;
+  font-size: 11px;
+}
+
+.poster-teaser-facts svg {
+  color: #78c5ff;
+}
+
+.poster-teaser-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  border: 1px solid #2b3a51;
+  border-radius: 17px;
+  padding: 18px;
+  background: linear-gradient(145deg, rgba(20, 29, 46, 0.95), rgba(13, 19, 31, 0.96));
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.2);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.poster-teaser-card:hover {
+  transform: translateY(-4px);
+  border-color: #50698c;
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.3);
+}
+
+.poster-teaser-card-label,
+.poster-teaser-card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.poster-teaser-card-label {
+  color: #c9b3ff;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.signature-poster {
+  position: relative;
+  display: grid;
+  width: min(100%, 300px);
+  aspect-ratio: 0.73;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(246, 214, 150, 0.7);
+  border-radius: 48% 48% 13px 13px / 17% 17% 13px 13px;
+  background:
+    radial-gradient(ellipse at 50% 23%, rgba(241, 192, 112, 0.28), transparent 39%),
+    radial-gradient(ellipse at 10% 90%, rgba(190, 97, 90, 0.18), transparent 42%),
+    linear-gradient(145deg, #20121e, #572b39 54%, #24151f);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.38), inset 0 0 45px rgba(0, 0, 0, 0.22);
+  isolation: isolate;
+}
+
+.signature-poster::before {
+  position: absolute;
+  z-index: 1;
+  inset: 9px;
+  border: 1px solid rgba(246, 214, 150, 0.6);
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+}
+
+.signature-poster::after {
+  position: absolute;
+  z-index: 1;
+  inset: -45%;
+  background: linear-gradient(110deg, transparent 43%, rgba(255, 239, 191, 0.1) 49%, rgba(255, 239, 191, 0.2) 51%, transparent 57%);
+  animation: signaturePosterFoil 8s ease-in-out infinite;
+  content: '';
+  pointer-events: none;
+}
+
+.signature-poster-frame {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: calc(100% - 32px);
+  height: calc(100% - 32px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 27px 9px 16px;
+  text-align: center;
+}
+
+.signature-poster-brand {
+  display: grid;
+  gap: 3px;
+  color: #f7dda4;
+}
+
+.signature-poster-brand > span {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: 0.22em;
+}
+
+.signature-poster-brand > span > span {
+  color: #fff3d4;
+}
+
+.signature-poster-brand small,
+.signature-poster-kicker,
+.signature-poster-invite,
+.signature-poster-details small,
+.signature-poster-footer {
+  font-size: 6px;
+  font-weight: 650;
+  letter-spacing: 0.19em;
+}
+
+.signature-poster-brand small {
+  color: rgba(248, 224, 177, 0.74);
+  font-size: 5px;
+}
+
+.signature-poster-kicker {
+  margin-top: 6px;
+  color: #f3dfb8;
+  font-size: 6px;
+}
+
+.signature-poster-emblem {
+  position: relative;
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border: 1px solid rgba(246, 214, 150, 0.78);
+  border-radius: 50%;
+  color: #f3ce88;
+  box-shadow: 0 0 22px rgba(246, 214, 150, 0.14);
+}
+
+.signature-poster-emblem::before,
+.signature-poster-emblem::after {
+  position: absolute;
+  width: 58px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 214, 150, 0.7), transparent);
+  content: '';
+}
+
+.signature-poster-emblem::before {
+  transform: rotate(45deg);
+}
+
+.signature-poster-emblem::after {
+  transform: rotate(-45deg);
+}
+
+.signature-poster-emblem > i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border: 1px solid #f3ce88;
+  border-radius: 50%;
+  background: #572b39;
+}
+
+.signature-poster-emblem > i:first-of-type {
+  left: -3px;
+}
+
+.signature-poster-emblem > i:last-of-type {
+  right: -3px;
+}
+
+.signature-poster-emblem img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.signature-poster-invite {
+  color: #f6e8cd;
+  font-size: 6px;
+}
+
+.signature-poster-names {
+  display: flex;
+  flex-direction: column;
+  color: #fff0cf;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(25px, 3.2vw, 32px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 0.88;
+  text-shadow: 0 2px 18px rgba(247, 211, 144, 0.16);
+}
+
+.signature-poster-names i {
+  margin: 5px 0 4px;
+  color: #e4bd7b;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.signature-poster-message {
+  color: rgba(255, 239, 211, 0.82);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 9px;
+  font-style: italic;
+}
+
+.signature-poster-details {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: #f8e4bc;
+}
+
+.signature-poster-details > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.signature-poster-details > span > strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.signature-poster-details > span:last-child > strong {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+}
+
+.signature-poster-details small {
+  color: rgba(248, 224, 177, 0.78);
+  font-size: 5px;
+}
+
+.signature-poster-details > i {
+  width: 1px;
+  height: 39px;
+  background: linear-gradient(transparent, rgba(246, 214, 150, 0.78), transparent);
+}
+
+.signature-poster-footer {
+  color: rgba(248, 224, 177, 0.72);
+  font-size: 5px;
+}
+
+@keyframes signaturePosterFoil {
+  0%, 28% {
+    transform: translateX(-58%) rotate(10deg);
+  }
+
+  72%, 100% {
+    transform: translateX(58%) rotate(10deg);
+  }
+}
+
+.poster-preview .signature-poster {
+  margin: 18px auto;
+}
+
+.brand-promo-poster {
+  position: relative;
+  display: grid;
+  width: min(100%, 340px);
+  aspect-ratio: 0.65;
+  place-items: center;
+  overflow: hidden;
+  margin: 18px auto;
+  border: 1px solid rgba(103, 207, 255, 0.76);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 88% 8%, rgba(45, 196, 241, 0.3), transparent 38%),
+    radial-gradient(ellipse at 8% 93%, rgba(123, 80, 246, 0.3), transparent 42%),
+    linear-gradient(145deg, #07111f, #132d4d 53%, #090f1b);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), 0 0 28px rgba(33, 161, 224, 0.12), inset 0 0 48px rgba(6, 12, 24, 0.45);
+  isolation: isolate;
+}
+
+.brand-promo-poster::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(rgba(139, 202, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 202, 255, 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+  content: '';
+  mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.68), transparent 66%);
+  pointer-events: none;
+}
+
+.brand-promo-poster::after {
+  position: absolute;
+  z-index: 1;
+  inset: -45%;
+  background: linear-gradient(110deg, transparent 43%, rgba(116, 225, 255, 0.08) 49%, rgba(116, 225, 255, 0.2) 51%, transparent 57%);
+  animation: brandPosterLightShift 8s ease-in-out infinite;
+  content: '';
+  pointer-events: none;
+}
+
+@keyframes brandPosterLightShift {
+  0%, 28% {
+    transform: translateX(-58%) rotate(10deg);
+  }
+
+  72%, 100% {
+    transform: translateX(58%) rotate(10deg);
+  }
+}
+
+.brand-promo-poster-frame {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(116, 196, 255, 0.5);
+  padding: 13px 13px 11px;
+  text-align: center;
+}
+
+.brand-promo-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8fcfff;
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.17em;
+}
+
+.brand-promo-eyebrow svg {
+  color: #b4f1ff;
+}
+
+.brand-promo-logo {
+  width: min(88%, 210px);
+  max-height: 84px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 20px rgba(17, 179, 235, 0.28));
+}
+
+.brand-promo-headline {
+  display: grid;
+  color: #e9f4ff;
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 6vw, 31px);
+  letter-spacing: -0.07em;
+  line-height: 0.94;
+}
+
+.brand-promo-headline > span {
+  margin-bottom: 5px;
+  color: #b3c9df;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.brand-promo-headline > strong:last-child {
+  color: #74e6ff;
+  font-size: 0.78em;
+}
+
+.brand-promo-description {
+  max-width: 250px;
+  margin: 0;
+  color: #c1d1e1;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.brand-promo-services {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+}
+
+.brand-promo-services > span {
+  display: grid;
+  min-height: 36px;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 9px;
+  border: 1px solid rgba(117, 170, 214, 0.28);
+  border-radius: 8px;
+  padding: 5px 9px;
+  color: #e3f3ff;
+  background: linear-gradient(110deg, rgba(18, 49, 78, 0.92), rgba(17, 32, 57, 0.86));
+  text-align: left;
+}
+
+.brand-promo-services > span > i {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  grid-row: 1 / span 2;
+  place-items: center;
+  border: 1px solid rgba(95, 205, 241, 0.3);
+  border-radius: 7px;
+  color: #72e1fa;
+  background: rgba(40, 152, 204, 0.15);
+}
+
+.brand-promo-services strong {
+  align-self: end;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.brand-promo-services small {
+  align-self: start;
+  margin-top: 2px;
+  color: #95aec6;
+  font-size: 6px;
+}
+
+.brand-promo-offer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(252, 205, 112, 0.32);
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: #ffe2a5;
+  background: rgba(145, 95, 31, 0.12);
+  font-size: 6px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.brand-promo-offer svg {
+  color: #ffd273;
+}
+
+.brand-promo-cta {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(179, 246, 255, 0.6);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(105deg, #2879f3, #178fda 54%, #11a6bc);
+  box-shadow: 0 7px 22px rgba(27, 149, 226, 0.25);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transition: filter 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.brand-promo-cta:hover,
+.brand-promo-cta:focus-visible {
+  filter: brightness(1.13);
+  box-shadow: 0 9px 26px rgba(27, 181, 226, 0.38);
+  transform: translateY(-1px);
+}
+
+.brand-promo-contact {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+  border-top: 1px solid rgba(117, 170, 214, 0.3);
+  padding-top: 7px;
+}
+
+.brand-promo-contact > span {
+  margin-bottom: 2px;
+  color: #a9c5df;
+  font-size: 6px;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+}
+
+.brand-promo-contact > a {
+  overflow-wrap: anywhere;
+  color: #aeeaff;
+  font-size: 8px;
+  font-weight: 650;
+  transition: color 160ms ease;
+}
+
+.brand-promo-contact > a:hover {
+  color: #fff;
+}
+
+.brand-promo-footer {
+  color: #9ab2c9;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.poster-teaser-card-action {
+  color: #8fcaff;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.poster-page-navbar {
+  gap: 20px;
+}
+
+.poster-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.poster-page-home-link {
+  color: #b6c4d8;
+  font-size: 11px;
+  transition: color 160ms ease;
+}
+
+.poster-page-home-link:hover,
+.poster-page-footer a:hover {
+  color: #fff;
+}
+
+.poster-studio-page .poster-studio-section {
+  padding-top: 64px;
+}
+
+.poster-page-footer {
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  padding: 14px max(24px, calc((100% - 1160px) / 2));
+  color: #8190a5;
+  background: rgba(7, 11, 18, 0.8);
+  font-size: 9px;
+}
+
+.poster-page-footer a {
+  flex: 0 0 auto;
+  color: #a9cfff;
+}
+
 .poster-studio-section {
   position: relative;
   overflow: hidden;
@@ -925,13 +1526,17 @@ button {
   gap: 7px;
 }
 
+.poster-template-list.poster-template-list-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .poster-template-heading-variants {
   margin-top: 21px;
 }
 
 .poster-category-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 
@@ -1096,6 +1701,17 @@ button {
 .poster-template-thumb-event-festival {
   color: #fff1cf;
   background: linear-gradient(145deg, #a84634, #e4a344);
+}
+
+.poster-template-thumb-craftoza-brand {
+  color: #e4f7ff;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgba(83, 208, 244, 0.4), transparent 54%),
+    linear-gradient(145deg, #081526, #1d4773 58%, #171a48);
+}
+
+.poster-template-thumb-craftoza-brand > svg {
+  color: #80eaff;
 }
 
 .poster-template-name {
@@ -2901,6 +3517,26 @@ button {
   font-size: 11px;
 }
 
+@keyframes pricingLightShift {
+  0%, 100% {
+    background-position: 0% 50%;
+    box-shadow: 0 0 28px rgba(37, 99, 235, 0.12);
+  }
+
+  50% {
+    background-position: 100% 50%;
+    box-shadow: 0 0 42px rgba(37, 150, 235, 0.22);
+  }
+}
+
+@media (max-width: 800px) {
+  .pricing-popular {
+    background: linear-gradient(112deg, rgba(14, 22, 36, 0.97), rgba(34, 62, 101, 0.98) 34%, rgba(17, 35, 59, 0.98) 56%, rgba(14, 22, 36, 0.97));
+    background-size: 240% 100%;
+    animation: pricingLightShift 6s ease-in-out infinite;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .pricing-grid:has(.pricing-card:hover, .pricing-card:focus-within) .pricing-popular:not(:hover):not(:focus-within) {
     border-color: #202b3d;
@@ -3857,6 +4493,16 @@ button {
     padding: 82px 0;
   }
 
+  .poster-teaser-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .poster-teaser-card {
+    width: min(100%, 440px);
+    justify-self: center;
+  }
+
   .poster-studio-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -3938,7 +4584,7 @@ button {
 
 @media (max-width: 560px) {
   body {
-    min-width: 320px;
+    min-width: 0;
   }
 
   .page-container {
@@ -3967,6 +4613,36 @@ button {
 
   .hero-section {
     padding-top: 45px;
+  }
+
+  .poster-page-navbar {
+    gap: 8px;
+  }
+
+  .poster-page-actions {
+    gap: 9px;
+  }
+
+  .poster-page-home-link {
+    font-size: 9px;
+  }
+
+  .poster-page-actions .button {
+    min-height: 36px;
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 8px;
+  }
+
+  .poster-page-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding-inline: 18px;
+  }
+
+  .poster-teaser-copy .button {
+    width: 100%;
   }
 
   .poster-studio-badge {
@@ -4290,6 +4966,30 @@ button {
     display: none;
   }
 
+}
+
+@media (max-width: 360px) {
+  .brand-promo-poster {
+    aspect-ratio: 0.58;
+  }
+
+  .brand-promo-logo {
+    max-height: 72px;
+  }
+
+  .brand-promo-services > span {
+    min-height: 32px;
+    padding: 4px 7px;
+  }
+
+  .brand-promo-services > span > i {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-promo-contact > a {
+    font-size: 7px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
