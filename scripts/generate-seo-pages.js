@@ -8,10 +8,8 @@ const distPath = resolve(root, 'dist')
 const siteUrl = 'https://craftoza-web-dxim.vercel.app'
 const homeTitle = 'Craftoza | Web Development, Video Editing & Android App Development'
 const homeDescription = 'Craftoza offers web development, Android app development, and video editing. Explore services and request a project quote.'
-const posterStudioTitle = 'Poster & Invitation Templates | Craftoza'
-const posterStudioDescription = 'Explore wedding invitation, school poster, and event design templates. Preview your photo privately and contact Craftoza for a custom print design.'
 const aiChatFaqQuestion = 'Does Craftoza have an AI chat assistant?'
-const aiChatFaqAnswer = 'Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, project estimates, and poster or invitation design ideas. It supports English, Hindi, and Hinglish. Poster templates are demos; uploaded photos stay on your device, and the AI does not generate final artwork.'
+const aiChatFaqAnswer = 'Yes. The Craftoza website includes an AI chat assistant for questions about Craftoza services, listed starting prices, project estimates, and website design ideas. It supports English, Hindi, and Hinglish.'
 
 function escapeHtml(value) {
   return String(value)
@@ -83,45 +81,7 @@ function renderHomeContent() {
       <h2>Explore Craftoza services</h2>
       <ul>${serviceLinks}</ul>
     </section>
-    <section>
-      <h2>Poster and invitation design templates</h2>
-      <p><a href="/poster-studio">Explore wedding card, school poster, and event templates</a>.</p>
-    </section>
   </main>`
-}
-
-function renderPosterStudioContent() {
-  const url = `${siteUrl}/poster-studio`
-  const categories = [
-    'Wedding invitation designs',
-    'School admission posters',
-    'Event and promotional posters',
-    'Craftoza brand and services poster',
-  ]
-  const categoryLinks = categories.map((category) => `<li>${escapeHtml(category)}</li>`).join('')
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: posterStudioTitle,
-    description: posterStudioDescription,
-    url,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: 'Craftoza',
-      url: `${siteUrl}/`,
-    },
-  }
-  const content = `<main>
-    <p><a href="/">Craftoza home</a> / Poster studio</p>
-    <section>
-      <h1>Wedding, school, event &amp; Craftoza brand posters</h1>
-      <p>Browse ready-made wedding, school and event designs, plus a Craftoza brand poster featuring our logo, services, email and WhatsApp contact. Upload a photo for a private on-device preview, then contact our team to customize your print design.</p>
-      <ul>${categoryLinks}</ul>
-      <p>The photo preview stays on your device. Final artwork is discussed and customized with our team.</p>
-      <p><a href="/">Back to Craftoza home</a></p>
-    </section>
-  </main>`
-  return { title: posterStudioTitle, description: posterStudioDescription, url, structuredData, content }
 }
 
 function renderServiceContent(service) {
@@ -226,11 +186,6 @@ for (const service of services) {
   await writeFile(resolve(directory, 'index.html'), page)
 }
 
-const posterStudioDirectory = resolve(distPath, 'poster-studio')
-await mkdir(posterStudioDirectory, { recursive: true })
-const posterStudioPage = applyPageMetadata(template, renderPosterStudioContent())
-await writeFile(resolve(posterStudioDirectory, 'index.html'), posterStudioPage)
-
 const serviceSitemapEntries = services.map((service) => (
   `  <url>\n    <loc>${siteUrl}/services/${escapeHtml(service.slug)}</loc>\n  </url>`
 )).join('\n')
@@ -244,11 +199,8 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
       <image:caption>Craftoza, AI-powered web agency</image:caption>
     </image:image>
   </url>
-  <url>
-    <loc>${siteUrl}/poster-studio</loc>
-  </url>
 ${serviceSitemapEntries}
 </urlset>`
 await writeFile(resolve(distPath, 'sitemap.xml'), sitemap)
 
-console.log(`Generated SEO landing pages for ${services.length} Craftoza services and the poster studio.`)
+console.log(`Generated SEO landing pages for ${services.length} Craftoza services.`)

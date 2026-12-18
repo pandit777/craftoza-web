@@ -18,15 +18,6 @@
           "value": "public, max-age=120, s-maxage=86400, stale-while-revalidate=604800"
         }
       ]
-    },
-    {
-      "source": "/poster-studio",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=120, s-maxage=86400, stale-while-revalidate=604800"
-        }
-      ]
     }
   ],
   "rewrites": [
@@ -37,10 +28,6 @@
     {
       "source": "/services/:slug",
       "destination": "/services/:slug/index.html"
-    },
-    {
-      "source": "/poster-studio",
-      "destination": "/poster-studio/index.html"
     }
   ]
 }

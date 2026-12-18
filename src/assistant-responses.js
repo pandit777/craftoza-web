@@ -213,7 +213,6 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees an
     hosting: 'Domain, hosting, paid platform plans, third-party subscriptions, ad spend, and paid licenses are not specified as included in every package. Please ask us to list any such costs explicitly in your quote before approving it.',
     generic: 'I can help with Craftoza services, starting prices, scope, timelines, payment terms, and the project process. Tell me what you are planning to build and any key features or deadline.',
     serviceList: 'Craftoza offers Web Development, Android App Development, and Video Editing. Education websites/LMS can be scoped under Web Development. Tell me what you need and I can explain the relevant scope and starting price.',
-    posterDesign: 'We have demo ideas for wedding invitations, school posters, and event announcements in the Poster Studio above. You can upload a photo to preview it on this device only; the preview is not a finished AI-generated design. Tell us your wording, colors, and photo on WhatsApp, and our team can discuss a custom design.',
     priceIntro: 'Current listed starting prices',
     videoContactNote: 'For an exact professional editing price, please contact our video-editing team with the video length, footage, and deliverables.',
     unpriced: 'Custom redesign and custom app features are quoted after the scope is reviewed.',
@@ -276,7 +275,6 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees �
     hosting: 'हर package में domain, hosting, paid platform plans, third-party subscriptions, ad spend या paid licenses शामिल हैं या नहीं—यह पहले से तय नहीं है। Quote मंज़ूर करने से पहले इन संभावित खर्चों की स्पष्ट जानकारी लें।',
     generic: 'मैं Craftoza की सेवाओं, शुरुआती कीमत, काम के दायरे, समय, भुगतान की शर्तों और काम करने के तरीके के बारे में बता सकता हूँ। आप क्या बनवाना चाहते हैं और उसमें कौन-से ज़रूरी features या deadline हैं?',
     serviceList: 'Craftoza Web Development, Android App Development और Video Editing देता है। Education websites/LMS को Web Development के scope में बना सकते हैं। बताइए आपको क्या चाहिए, मैं उसी service का scope और शुरुआती कीमत बताऊँगा।',
-    posterDesign: 'ऊपर Poster Studio में शादी के निमंत्रण, स्कूल पोस्टर और इवेंट अनाउंसमेंट के demo ideas देखें। फोटो जोड़ने पर वह सिर्फ इसी device पर preview होगी; AI final design generate नहीं करता। अपना text, पसंदीदा रंग और photo WhatsApp पर भेजें—हमारी team custom design पर बात करेगी।',
     priceIntro: 'मौजूदा सूची में शुरुआती कीमतें',
     videoContactNote: 'Professional editing की exact कीमत के लिए video की लंबाई, footage और deliverables के साथ हमारी video-editing team से संपर्क करें।',
     unpriced: 'Custom redesign और custom app features की कीमत काम का दायरा देखने के बाद तय होती है।',
@@ -339,7 +337,6 @@ Advanced LMS modules, content migration, OTP/SMS, video hosting, payment fees au
     hosting: 'Har package mein domain, hosting, paid platform plans, third-party subscriptions, ad spend ya paid licenses included hone ki guarantee nahi hai. Quote approve karne se pehle possible extra costs clearly confirm kar lein.',
     generic: 'Main Craftoza services, starting prices, scope, timelines, payment terms aur process explain kar sakta hoon. Aap kya build karna chahte hain aur kaunse key features ya deadline hain?',
     serviceList: 'Craftoza Web Development, Android App Development aur Video Editing offer karta hai. Education websites/LMS ko Web Development scope mein bana sakte hain. Batayein aapko kya chahiye, main usi service ka scope aur starting price bataunga.',
-    posterDesign: 'Upar Poster Studio mein wedding invitation, school poster aur event announcement ke demo ideas dekhein. Photo add karne par woh sirf isi device par preview hogi; AI final design generate nahi karta. Apna text, pasand ke colors aur photo WhatsApp par bhejein—hamari team custom design discuss karegi.',
     priceIntro: 'Current listed starting prices',
     videoContactNote: 'Professional editing ki exact price ke liye video length, footage aur deliverables ke saath hamari video-editing team se contact karein.',
     unpriced: 'Custom redesign aur custom app features ka quote scope review ke baad diya jata hai.',
@@ -413,15 +410,6 @@ function isEducationWebsiteQuestion(message) {
 
   return educationTopic && educationProject
     || includesAny(message, ['learning management system', 'e learning platform', 'e learning website', 'admission portal', 'student portal'])
-}
-
-export function isPosterDesignQuestion(message) {
-  return includesAny(normalizeMessage(message), [
-    'poster', 'poster design', 'flyer', 'invitation', 'invite card',
-    'wedding card', 'marriage card', 'shaadi card', 'school admission poster',
-    'birthday invitation', 'शादी का कार्ड', 'शादी कार्ड', 'विवाह कार्ड',
-    'निमंत्रण कार्ड', 'पोस्टर', 'फ्लायर',
-  ])
 }
 
 export function isQuoteRelevant(message, services) {
@@ -799,10 +787,6 @@ export function createAnswer(rawMessage, services, language, variant = 0, langua
 
   if (isIntegrationQuestion(message)) {
     return words.integrationDetails
-  }
-
-  if (isPosterDesignQuestion(message)) {
-    return words.posterDesign
   }
 
   if (includesAny(message, ['android', 'android app', 'mobile app', 'android application', 'ऐंड्रॉइड ऐप', 'मोबाइल ऐप'])) {

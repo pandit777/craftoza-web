@@ -5,7 +5,6 @@ import {
   calculateWebsiteEstimate,
   createAnswer,
   detectConversationLanguage,
-  isPosterDesignQuestion,
   isQuoteRelevant,
   isWebsiteEstimateRequest,
 } from './assistant-responses.js'
@@ -47,17 +46,6 @@ test('answers Android app development questions', () => {
   assert.match(answer, /Android App Development/)
   assert.match(answer, /₹25,000/)
   assert.doesNotMatch(createAnswer('वीडियो एडिटिंग सेवा', services, 'hi'), /Hum Reels/)
-})
-
-test('AI guides poster and invitation requests to the demo and WhatsApp team', () => {
-  assert.equal(isPosterDesignQuestion('shaadi card banana hai'), true)
-  assert.equal(isPosterDesignQuestion('school admission poster'), true)
-  assert.equal(isPosterDesignQuestion('Can I upload a photo to a wedding invitation?'), true)
-
-  const answer = createAnswer('shaadi card banana hai', services, 'hinglish')
-  assert.match(answer, /Poster Studio/)
-  assert.match(answer, /sirf isi device par preview hogi/)
-  assert.match(answer, /AI final design generate nahi karta/)
 })
 
 test('varies service answer phrasing instead of repeating an identical script', () => {

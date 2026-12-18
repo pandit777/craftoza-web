@@ -7,13 +7,12 @@ import {
   createAnswer,
   detectConversationLanguage,
   isQuoteRelevant,
-  isPosterDesignQuestion,
   isWebsiteEstimateRequest,
   localizeGroupDescription,
   localizeGroupLabel,
 } from './assistant-responses.js'
 
-const welcomeMessage = { role: 'assistant', text: 'Hi! Ask me about our services, pricing, timelines, or poster and invitation design ideas.' }
+const welcomeMessage = { role: 'assistant', text: 'Hi! Ask me about our services, pricing, timelines, or website template demos.' }
 const budgetOptions = ['₹4,000 – ₹8,000', '₹8,000 – ₹15,000', '₹15,000 – ₹35,000', '₹35,000 – ₹75,000', '₹75,000 – ₹1,00,000', '₹1,00,000+', 'Need a recommendation']
 const websiteTypes = [
   { value: 'business', label: 'Business website' },
@@ -393,7 +392,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
         role: 'assistant',
         text: createAnswer(trimmed, services, detected.language, responseVariantRef.current++),
         showQuote: isQuoteRelevant(trimmed, services),
-        posterInquiry: isPosterDesignQuestion(trimmed),
       },
     ])
     setQuestion('')
@@ -618,16 +616,6 @@ export default function Assistant({ services = [], whatsappUrl }) {
                     <button className="button button-primary assistant-quote-button" type="button" disabled={Boolean(quoteFlow || websiteEstimateFlow) || isSubmitting} onClick={beginQuoteFlow}>
                       {conversationText(responseLanguage, 'quoteButton')} <ArrowUpRight size={14} />
                     </button>
-                  )}
-                  {message.posterInquiry && (
-                    <a
-                      className="button button-whatsapp assistant-quote-button"
-                      href={`${whatsappUrl}?text=${encodeURIComponent('Hi Craftoza! I am interested in a custom poster or invitation design. I would like to share my text and photos.')}`}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      <MessageCircle size={14} /> Discuss a custom design <ArrowUpRight size={14} />
-                    </a>
                   )}
                   {message.choices && (
                     <div className="assistant-choices">
